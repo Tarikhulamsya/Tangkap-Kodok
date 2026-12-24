@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sawah Explorer: Frog Hunter</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c241c"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Game 3D menangkap kodok di persawahan Indonesia. Pemain memilih karakter dan area, menjelajah sawah, menyelesaikan misi, dan mengoleksi kodok. Bisa dimainkan dengan keyboard atau layar sentuh.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&display=swap');
+:root{color-scheme:dark;--bg:#0c241c;--pn:#0c241ce8;--tx:#f4f7e8;--ac:#ffd23f;--gr:#2f7d4a}
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:600 17px 'Barlow Condensed',sans-serif;touch-action:none}
+canvas{display:block;position:fixed;inset:0}
+.screen{position:fixed;inset:0;padding:max(20px,env(safe-area-inset-top)) 6vw 30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px;opacity:0;visibility:hidden;transform:translateX(-40px);transition:.35s;overflow:auto;background:linear-gradient(100deg,var(--pn) 35%,transparent 80%);justify-content:safe center;touch-action:pan-y}
+.screen.on{opacity:1;visibility:visible;transform:none}
+h1{font:italic 800 clamp(48px,10vw,100px)/.85 'Barlow Condensed',sans-serif;text-shadow:4px 4px 0 var(--gr)}
+h2{font:italic 800 42px 'Barlow Condensed',sans-serif}
+button,select{font:inherit;color:var(--tx);background:var(--gr);border:0;padding:9px 18px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:transform .15s}
+button:hover{transform:translateX(5px)}button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+button.sel,button.main{background:var(--ac);color:#17210f}
+.menu button{width:260px;text-align:left;font-size:23px}
+.row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:540px}.row b{width:90px}
+.sw{width:36px;height:30px;border:2px solid #0006}.sw.sel{border-color:#fff;transform:scale(1.2)}
+p{max-width:560px;line-height:1.35}label{display:flex;gap:12px;width:340px;max-width:100%;justify-content:space-between}
+#hud,#touch{display:none;position:fixed;inset:0;pointer-events:none}
+.box{position:absolute;background:var(--pn);padding:7px 12px;border-radius:4px}
+#stat{left:8px;top:max(8px,env(safe-area-inset-top))}#mis{right:8px;top:max(8px,env(safe-area-inset-top));text-align:right}
+.bar{width:150px;height:7px;background:#fff3;margin:2px 0 4px}.bar i{display:block;height:100%;background:var(--ac)}
+#msg{left:50%;top:22%;transform:translateX(-50%);text-align:center;transition:opacity .3s;opacity:0;width:max-content;max-width:90%}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%}
+#touch button{position:absolute;pointer-events:auto;width:58px;height:54px;padding:0;opacity:.85;touch-action:none}
+#joy{position:absolute;left:20px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:var(--ac)}
+@media(prefers-reduced-motion:reduce){.screen{transition:none}}
+</style></head><body>
+<div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div></div>
+
+<div class="screen menu on" id="menu"><h1>SAWAH<br>EXPLORER</h1><h2>Frog Hunter</h2>
+<button class="main" data-act="play">Play</button><button data-go="chars">Character Customization</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
+<div class="screen" id="chars"><h2>Karakter</h2><div id="opts"></div><button class="main" data-go="menu">Simpan</button></div>
+<div class="screen" id="areas"><h2>Pilih area</h2><div id="alist" class="menu" style="display:grid;gap:7px"></div><p id="ainfo"></p><button class="main" data-act="play">Main di sini</button><button data-go="menu">Kembali</button></div>
+<div class="screen" id="settings"><h2>Settings</h2><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
+<div class="screen" id="help"><h2>Cara bermain</h2><p>Dengarkan suara kodok, dekati pelan-pelan, arahkan pandangan, lalu tekan E. Berlari membuat kodok cepat kabur. Penuhi target misi sebelum waktu habis. Setor isi wadah di gubuk (tekan E) untuk bonus skor dan isi ulang baterai.</p>
+<p>WASD bergerak, mouse melihat (klik layar; bisa juga diseret), Shift berlari, Space melompat, E menangkap, F senter, C ganti kamera, Q pasang/lepas jaring, R ganti baterai, I tas, Esc pause.</p><p>Di ponsel: joystick kiri, seret sisi kanan untuk melihat, dan tombol aksi.</p><button class="main" data-act="back">Kembali</button></div>
+<div class="screen menu" id="pause"><h2>Pause</h2><button class="main" data-act="resume">Lanjutkan</button><button data-go="inv">Tas</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-act="quit">Menu utama</button></div>
+<div class="screen" id="inv"><h2>Tas &amp; koleksi</h2><div id="ilist"></div><button class="main" data-act="back">Kembali</button></div>
+<div class="screen menu" id="end"><h2 id="etitle"></h2><p id="etext"></p><button class="main" data-act="play">Lanjut main</button><button data-act="quit">Menu utama</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const DEF={c:{char:0,outfit:0,shirt:'#d9432f',hat:1,hatc:'#d8b45a',shoes:'#3a2a1c',bag:1,bagc:'#2b5f9e'},s:{vol:.8,music:.4,sfx:.8,sens:1,quality:navigator.maxTouchPoints?0:1,fov:70,dist:4.5,invert:0},area:0,score:0,best:0,level:1,col:[0,0,0,0],bat:2};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const d=JSON.parse(localStorage.getItem('sawah1'));if(d)S={...S,...d,c:{...S.c,...d.c},s:{...S.s,...d.s}}}catch(e){}
+const save=()=>{try{localStorage.setItem('sawah1',JSON.stringify(S))}catch(e){}};
+const AREAS=[
+{n:'Sawah Hijau',d:'Mudah. Cerah, kodok tidak terlalu waspada.',sky:0x8fd0ee,sun:0xfff1d0,i:1.1,amb:.65,fog:.012,flee:2.6,time:210,frogs:16},
+{n:'Sawah Senja',d:'Sedang. Cahaya jingga, peluang kodok langka naik.',sky:0xf08a55,sun:0xff9a4a,i:.95,amb:.45,fog:.016,flee:3,time:190,frogs:15,rare:.06},
+{n:'Sawah Pegunungan',d:'Sedang. Berkabut, berangin, kodok lebih lincah.',sky:0xbcd5da,sun:0xffffff,i:.9,amb:.65,fog:.024,flee:3.4,time:180,frogs:14,mount:1,rare:.05},
+{n:'Sawah Malam',d:'Sulit. Gunakan senter; banyak kodok langka.',sky:0x071226,sun:0x8aa8ff,i:.25,amb:.22,fog:.028,flee:3,time:180,frogs:18,night:1,rare:.12},
+{n:'Sawah Hujan',d:'Sulit. Jarak pandang pendek dan tanah licin.',sky:0x627580,sun:0xaac0cc,i:.55,amb:.55,fog:.032,flee:3.6,time:170,frogs:20,rain:1,rare:.1}];
+const TYPES=[{n:'Kodok Biasa',c:0x5d8c2a,p:10,ch:.95,s:1},{n:'Kodok Langka',c:0x1d9ed1,p:30,ch:.8,s:1},{n:'Kodok Epik',c:0x9b45d6,p:80,ch:.65,s:1.15},{n:'Kodok Legendaris',c:0xffc61a,p:250,ch:.5,s:1.4}];
+
+const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(ren.domElement);
+const cam=new THREE.PerspectiveCamera(70,1,.1,400);
+let scene,W,player,frogs,obst,sun,torch,rain,flies,clouds,birds,water,wind={value:0},items;
+function resize(){ren.setPixelRatio(Math.min(devicePixelRatio,[1,1.4,2][S.s.quality]));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+function mesh(p,g,m,x=0,y=0,z=0,sx=1,sy=sx,sz=sx){const o=new THREE.Mesh(g,m.isMaterial?m:M(m));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n),ball=(r,n=12)=>new THREE.SphereGeometry(r,n,n);
+
+function makeChar(){const c=S.c,g=new THREE.Group(),skin=[0xc68a5a,0xd9a577,0xa86f47][c.char],o=c.outfit;g.limbs=[];
+ const body=new THREE.Group();g.add(body);
+ mesh(body,cyl(.24,.29,.65),c.shirt,0,1.08,0,1,1,.72);
+ mesh(body,ball(.2),skin,0,1.62,0);[-.07,.07].forEach(x=>mesh(body,ball(.025,6),0x111111,x,1.65,.19));
+ mesh(body,ball(.215),0x17110d,0,1.69,-.04,1,.8,1);
+ if(c.char==1)mesh(body,cyl(.05,.11,.5),0x17110d,0,1.45,-.22);
+ if(c.char==2)mesh(body,ball(.09),0xdddddd,0,1.53,.14,1.4,.5,.6);
+ if(o==1){mesh(body,box(.57,.5,.42),0x75683f,0,1.1,0);mesh(body,box(.14,.52,.44),c.shirt,0,1.1,0);[-.18,.18].forEach(x=>mesh(body,box(.13,.12,.06),0x554a2c,x,.98,.23))}
+ if(o==2){mesh(body,cyl(.3,.34,.4),0x5b3b6e,0,.72,0,1,1,.75);mesh(body,box(.12,.75,.45),0xe8dfc2,.1,1.05,0).rotation.z=.6}
+ if(o==3){mesh(body,cyl(.3,.45,.95),M(c.shirt,{roughness:.25}),0,.95,0,1,1,.75);mesh(body,ball(.25),c.shirt,0,1.66,-.09)}
+ for(const s of[-1,1]){
+  const leg=new THREE.Group();leg.position.set(s*.13,.78,0);body.add(leg);
+  mesh(leg,cyl(.1,.08,.4),0x34435a,0,-.19,0);mesh(leg,cyl(.075,.065,.36),o==3?0x34435a:skin,0,-.54,0);mesh(leg,box(.17,.13,.31),c.shoes,0,-.71,.06);
+  const arm=new THREE.Group();arm.position.set(s*.34,1.34,0);body.add(arm);
+  mesh(arm,cyl(.085,.07,.32),c.shirt,0,-.14,0);mesh(arm,cyl(.06,.05,.34),o?c.shirt:skin,0,-.45,0);mesh(arm,ball(.065),skin,0,-.65,0);
+  g.limbs.push(leg,arm)}
+ if(c.hat==1)mesh(body,new THREE.ConeGeometry(.48,.25,24),c.hatc,0,1.9,0);
+ if(c.hat==2){mesh(body,ball(.215),c.hatc,0,1.76,0,1,.65,1);mesh(body,box(.25,.035,.22),c.hatc,0,1.77,.23)}
+ if(c.bag==1){mesh(body,box(.4,.45,.22),c.bagc,0,1.12,-.3);mesh(body,box(.28,.18,.08),0x222222,0,1.02,-.43)}
+ if(c.bag==2){mesh(body,box(.3,.28,.18),c.bagc,.36,.85,0);mesh(body,box(.05,.85,.46),c.bagc,0,1.15,0).rotation.z=-.65}
+ mesh(body,cyl(.09,.09,.22),M(0xbfeaff,{transparent:true,opacity:.6}),-.3,.82,.1);
+ const net=new THREE.Group();net.position.y=-.65;g.limbs[3].add(net);
+ mesh(net,cyl(.025,.025,1.3),0x8a5a2b,0,0,.55).rotation.x=Math.PI/2;
+ mesh(net,new THREE.TorusGeometry(.3,.025,8,20),0xcccccc,0,0,1.45).rotation.x=Math.PI/2;
+ mesh(net,new THREE.ConeGeometry(.29,.45,14,3,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}),0,-.22,1.45).rotation.x=Math.PI;
+ g.net=net;return g}
+
+const onBund=(x,z)=>{const d=v=>Math.abs(v-Math.round(v/12)*12);return Math.abs(x)<36.7&&Math.abs(z)<36.7&&(d(x)<.65||d(z)<.65)};
+const groundY=(x,z)=>Math.abs(z)<1.2?-.05:onBund(x,z)?.3:0;
+function free(o){scene.traverse(n=>{n.geometry&&n.geometry.dispose();n.material&&n.material.dispose()})}
+function build(){
+ if(scene)free();const A=AREAS[S.area],q=S.s.quality;scene=new THREE.Scene();obst=[];frogs=[];items=[];
+ scene.background=new THREE.Color(A.sky);scene.fog=new THREE.FogExp2(A.sky,A.fog);
+ scene.add(new THREE.HemisphereLight(A.sky,0x4a3a22,A.amb));
+ sun=new THREE.DirectionalLight(A.sun,A.i);sun.castShadow=q>0;sun.shadow.mapSize.set(q*1024||512,q*1024||512);
+ Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.bias=-.001;scene.add(sun,sun.target);
+ ren.shadowMap.enabled=q>0;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ mesh(scene,new THREE.PlaneGeometry(400,400),M(0x46682c),0,-.12,0).rotation.x=-Math.PI/2;
+ mesh(scene,new THREE.PlaneGeometry(73,73),M(0x4b3722,{roughness:A.rain?.25:.55,metalness:.15}),0,-.02,0).rotation.x=-Math.PI/2;
+ for(let i=-36;i<=36;i+=12){mesh(scene,box(1.3,.34,73),0x7b5c35,i,.12,0);if(i)mesh(scene,box(73,.34,1.3),0x71552f,0,.13,i)}
+ water=mesh(scene,new THREE.PlaneGeometry(90,2.3,90,3),M(0x3d7f86,{roughness:.08,metalness:.5,transparent:true,opacity:.85}),0,.07,0);water.rotation.x=-Math.PI/2;
+ [-1.4,1.4].forEach(z=>mesh(scene,box(80,.3,.35),0x8d887a,0,.08,z));
+ // padi
+ const v=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.12,z=Math.sin(a)*.12,h=R(.45,.75);v.push(x-.03,0,z,x+.03,0,z,x*2.6,h,z*2.6)}
+ const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.computeVertexNormals();
+ const rm=M(S.area==1?0xc2a63a:0x79b535,{side:THREE.DoubleSide});
+ rm.onBeforeCompile=s=>{s.uniforms.uT=wind;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ transformed.x+=sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*position.y*position.y*${A.mount||A.rain?'.4':'.18'};`)};
+ const n=[3500,8000,15000][q],rice=new THREE.InstancedMesh(bg,rm,n),d=new THREE.Object3D();let k=0;
+ const side=Math.ceil(Math.sqrt(n*1.25)),st=72/side;
+ for(let i=0;i<side&&k<n;i++)for(let j=0;j<side&&k<n;j++){const x=-36+i*st+R(-.1,.1),z=-36+j*st+R(-.1,.1);if(onBund(x,z)||Math.abs(z)<2||(x>0&&x<12&&z>0&&z<12))continue;d.position.set(x,0,z);d.rotation.y=R(0,6);d.scale.setScalar(R(.75,1.15));d.updateMatrix();rice.setMatrixAt(k++,d.matrix)}
+ rice.count=k;rice.receiveShadow=true;rice.frustumCulled=false;scene.add(rice);
+ // gubuk
+ mesh(scene,box(5,.4,4),0x8b6338,6,.3,6);
+ [[-2,-1.5],[2,-1.5],[-2,1.5],[2,1.5]].forEach(p=>{mesh(scene,cyl(.12,.14,2.8),0x6b4a28,6+p[0],1.6,6+p[1]);obst.push([6+p[0],6+p[1],.3])});
+ mesh(scene,new THREE.ConeGeometry(4,1.7,4),0x9a7a3c,6,3.8,6).rotation.y=Math.PI/4;
+ mesh(scene,box(4,.8,.15),0x7a5430,6,1,4.5);
+ const lamp=new THREE.PointLight(0xffb45a,A.night?1.4:0,14);lamp.position.set(6,2.6,6);scene.add(lamp);
+ // pohon
+ for(let i=0;i<70;i++){const a=i/70*6.283,r=R(43,58),x=Math.cos(a)*r,z=Math.sin(a)*r,h=R(4,7),palm=i%3==0;
+  mesh(scene,cyl(.18,.32,h,6),0x6e5231,x,h/2,z);
+  if(palm)for(let j=0;j<7;j++){const f=mesh(scene,new THREE.ConeGeometry(.5,3.4,4),0x2f7a34,x+Math.cos(j*.9)*1.4,h,z+Math.sin(j*.9)*1.4,1,1,.15);f.rotation.set(0,-j*.9,-1.75)}
+  else for(let j=0;j<3;j++)mesh(scene,new THREE.IcosahedronGeometry(R(1.3,2),1),j?0x35692c:0x467c30,x+R(-1,1),h+R(-.3,1),z+R(-1,1))}
+ [[-12,12],[24,-12],[-24,-24],[12,24]].forEach(([x,z])=>{mesh(scene,cyl(.2,.35,3),0x6e5231,x,1.5,z);mesh(scene,new THREE.IcosahedronGeometry(1.8,1),0x3d7a2e,x,3.7,z);obst.push([x,z,.55])});
+ for(let i=0;i<(A.mount?18:9);i++){const a=i*(A.mount?.35:.7),h=R(20,A.mount?55:30);mesh(scene,new THREE.ConeGeometry(h*1.1,h,9),A.night?0x14243a:0x4f7563,Math.cos(a)*130,h/2-2,Math.sin(a)*130)}
+ clouds=new THREE.Group();scene.add(clouds);const cm=new THREE.MeshBasicMaterial({color:A.night?0x24314a:A.rain?0x84909a:0xfff4e8,transparent:true,opacity:.85});
+ for(let i=0;i<14;i++){const x=R(-120,120),z=R(-120,120);for(let j=0;j<4;j++)mesh(clouds,ball(R(3,6),8),cm,x+j*4,R(36,40),z,1,.45,1).castShadow=false}
+ const orb=mesh(scene,ball(5),new THREE.MeshBasicMaterial({color:A.night?0xe8eeff:0xfff0a8,fog:false}),-80,S.area==1?22:75,-120);orb.visible=!A.rain;
+ const pts=(n,f,o)=>{const a=[];for(let i=0;i<n;i++)a.push(...f());const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial(o));p.frustumCulled=false;scene.add(p);return p};
+ if(A.night)pts(600,()=>{const a=R(0,6.28);return[Math.cos(a)*170,R(20,140),Math.sin(a)*170]},{color:0xffffff,size:1.5,sizeAttenuation:false,fog:false});
+ rain=A.rain?pts([600,1500,2500][q],()=>[R(-20,20),R(0,15),R(-20,20)],{color:0xbfd8ee,size:.09,transparent:true,opacity:.75}):null;
+ flies=A.night||S.area==1?pts(120,()=>[R(-35,35),R(.6,2.5),R(-35,35)],{color:0xd8ff5a,size:.13}):null;
+ birds=[];if(!A.night&&!A.rain)for(let i=0;i<6;i++){const b=new THREE.Group();[-1,1].forEach(s=>mesh(b,box(.8,.04,.22),0x222a2a,s*.38));scene.add(b);birds.push(b)}
+ player=makeChar();scene.add(player);
+ torch=new THREE.SpotLight(0xfff2cc,0,30,.45,.5);scene.add(torch,torch.target);
+ for(let i=0;i<4;i++){const b=mesh(scene,cyl(.1,.1,.35),M(0xffd23f,{emissive:0x886600}),R(-30,30),.8,R(-30,30));items.push(b)}
+ for(let i=0;i<A.frogs;i++)spawn(i<3?0:null,i<5);
+}
+function spawn(type,near){const A=AREAS[S.area],r=Math.random()-(A.rare||0);
+ if(type==null)type=r<.02?3:r<.1?2:r<.28?1:0;
+ const g=new THREE.Group(),t=TYPES[type],m=M(t.c,{roughness:.3,emissive:t.c,emissiveIntensity:type==3?.5:type?.18:.04});
+ mesh(g,ball(.2),m,0,.17,0,1,.7,1.25);mesh(g,ball(.14),m,0,.25,.2,1.15,.75,1);mesh(g,ball(.12),0xe6dca0,0,.11,.08,1.1,.6,1.4);
+ for(const s of[-1,1]){mesh(g,ball(.065),m,s*.09,.34,.23);mesh(g,ball(.032,8),0x050505,s*.1,.36,.285);mesh(g,ball(.1),m,s*.2,.1,-.09,.7,.55,1.5);mesh(g,ball(.05),m,s*.15,.05,.21,1,.5,1.5)}
+ g.scale.setScalar(t.s);const x=near?R(-9,18):R(-34,34),z=near?R(12,24):R(-34,34);g.position.set(x,groundY(x,z),z);g.rotation.y=R(0,6);
+ Object.assign(g,{type,jt:0,wait:R(1,5),croak:R(0,6),vx:0,vz:0});scene.add(g);frogs.push(g)}
+
+let AC,gain={},noise,amb=[];
+function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ gain.m=AC.createGain();gain.m.connect(AC.destination);for(const k of['mu','fx']){gain[k]=AC.createGain();gain[k].connect(gain.m)}
+ noise=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+ amb=[hiss(350,'lowpass'),hiss(3500,'highpass')];vol();setInterval(music,420)}
+function hiss(f,type){const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;g.gain.value=0;s.connect(b).connect(g).connect(gain.fx);s.start();return g}
+function vol(){if(!AC)return;gain.m.gain.value=S.s.vol;gain.mu.gain.value=S.s.music;gain.fx.gain.value=S.s.sfx}
+function tone(f,dur,v,type='sine',f2=f,delay=0,bus='fx',pan=0){if(!AC||v<.003)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);let n=o.connect(g);if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(gain[bus]);o.start(t);o.stop(t+dur+.05)}
+function step(v){if(!AC)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type='lowpass';f.frequency.value=onBund(pos.x,pos.z)?1200:500;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.13);s.connect(f).connect(g).connect(gain.fx);s.start(0,Math.random(),.15)}
+let beat=0;function music(){if(!AC||AC.state!='running')return;const sc=[262,294,349,392,440,523],i=[0,2,3,4,3,5,2,1][beat%8];tone(sc[i],1.1,.09,'triangle',sc[i],0,'mu');if(beat%8==0)tone(131,2.5,.12,'sine',131,0,'mu');beat++}
+
+let state='menu',back='menu',keys={},pos=new THREE.Vector3(6,0,14),vy=0,jy=0,yaw=0,pitch=-.2,fp=false,stam=100,tired=false,bat=100,lightOn=false,netOn=true,jar=[],timeLeft=0,caught=0,rareC=0,lscore=0,swing=0,stepT=0,msgT=0,joy={x:0,y:0},camP=new THREE.Vector3();
+const need=()=>3+Math.min(S.level,9),needRare=()=>S.level>1?1:0,cap=()=>S.c.bag==1?14:S.c.bag==2?12:8;
+function say(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=2.5}
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==id));
+ const play=!id;$('hud').style.display=play?'block':'none';$('touch').style.display=play&&navigator.maxTouchPoints?'block':'none';
+ if(id=='inv')inv();if(id=='chars'){opts()}
+ $('best').textContent=`Level ${S.level}, total skor ${S.score}, rekor misi ${S.best}`}
+function start(){audio();build();pos.set(6,0,14);yaw=0;pitch=-.2;jy=vy=0;stam=bat=100;tired=lightOn=false;jar=[];caught=rareC=lscore=0;timeLeft=AREAS[S.area].time-Math.min(S.level,10)*4;state='play';show();say(`${AREAS[S.area].n}: tangkap ${need()} kodok${needRare()?', minimal 1 langka':''}`);lock()}
+function lock(){if(!navigator.maxTouchPoints){try{const p=ren.domElement.requestPointerLock();p&&p.catch(()=>{})}catch(e){}}}
+function pause(){if(state!='play')return;state='pause';keys={};joy.x=joy.y=0;show('pause');document.exitPointerLock&&document.exitPointerLock()}
+function finish(win){state='end';S.best=Math.max(S.best,lscore);let t=`Skor ${lscore}, tertangkap ${caught}/${need()}.`;
+ if(win){const bonus=Math.floor(timeLeft)*2;S.score+=bonus;S.best=Math.max(S.best,lscore+bonus);S.bat=Math.min(9,S.bat+2);S.level++;t+=` Bonus waktu ${bonus}. Hadiah: 2 baterai. Naik ke level ${S.level}.`}
+ save();$('etitle').textContent=win?'Misi selesai':'Waktu habis';$('etext').textContent=t;show('end');document.exitPointerLock&&document.exitPointerLock()}
+function useBat(){if(state=='menu'||S.bat<1||bat>95)return say('Baterai belum bisa dipakai');S.bat--;bat=100;save();say('Baterai diganti')}
+function toggleNet(){netOn=!netOn;say(netOn?'Jaring dipasang: jangkauan jauh':'Tangan kosong: jangkauan dekat, kodok kurang waspada')}
+function act(k){if(state!='play')return;
+ if(k=='KeyF'){if(bat<=0)return say('Baterai habis, tekan R');lightOn=!lightOn;tone(700,.05,.2)}
+ if(k=='KeyC')fp=!fp;if(k=='KeyR')useBat();if(k=='KeyQ')toggleNet();if(k=='KeyI'){pause();show('inv');back='pause'}
+ if(k=='Space'&&jy<=0){vy=4.6;step(.3)}
+ if(k=='KeyE')grab()}
+function grab(){if(swing>0)return;swing=.45;tone(500,.25,.15,'sawtooth',120);
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best,bd=netOn?3:1.8;
+ for(const f of frogs){const dx=f.position.x-pos.x,dz=f.position.z-pos.z,d=Math.hypot(dx,dz);if(d<bd&&(d<.9||(dx*fx+dz*fz)/d>.4)){best=f;bd=d}}
+ if(!best){if(Math.hypot(pos.x-6,pos.z-6)<4){const b=jar.reduce((a,t)=>a+Math.ceil(TYPES[t].p/2),0);S.score+=b;lscore+=b;say(jar.length?`Disetor: bonus ${b}`:'Baterai senter diisi penuh');jar=[];bat=100;save()}else say('Tidak ada kodok dalam jangkauan');return}
+ if(jar.length>=cap())return say('Wadah penuh, setor di gubuk');
+ const t=TYPES[best.type];if(Math.random()>t.ch+(netOn?0:-.1)){hop(best,true);return say(`${t.n} lolos!`)}
+ scene.remove(best);frogs.splice(frogs.indexOf(best),1);jar.push(best.type);S.col[best.type]++;caught++;if(best.type)rareC++;S.score+=t.p;lscore+=t.p;save();
+ [523,659,784,1046].slice(0,2+best.type).forEach((f,i)=>tone(f,.2,.25,'square',f,i*.09));say(`${t.n} tertangkap, +${t.p}`);spawn();
+ if(caught>=need()&&rareC>=needRare())finish(true)}
+function hop(f,flee){const dx=f.position.x-pos.x,dz=f.position.z-pos.z,a=flee?Math.atan2(dx,dz)+R(-.8,.8):R(0,6.28),s=flee?R(3.2,4.5)+f.type*.4:R(1,2);f.vx=Math.sin(a)*s;f.vz=Math.cos(a)*s;f.rotation.y=a;f.jt=.55;f.wait=flee?R(1,1.8):R(2,6)}
+const hit=(x,z,r=.3)=>obst.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]+r);
+function update(dt){const A=AREAS[S.area];
+ let ix=(keys.KeyD||0)-(keys.KeyA||0)+joy.x,iz=(keys.KeyW||0)-(keys.KeyS||0)-joy.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
+ const moving=l>.1,run=moving&&(keys.ShiftLeft||keys.ShiftRight)&&!tired;
+ stam=clamp(stam+(run?-18:12)*dt,0,100);if(!stam)tired=true;if(stam>30)tired=false;
+ let sp=run?6:3.2;if(jy<=0&&!onBund(pos.x,pos.z))sp*=A.rain?.65:.8;
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=(fx*iz-fz*ix)*sp*dt,mz=(fz*iz+fx*ix)*sp*dt;
+ const nx=clamp(pos.x+mx,-39,39),nz=clamp(pos.z+mz,-39,39);if(!hit(nx,pos.z))pos.x=nx;if(!hit(pos.x,nz))pos.z=nz;
+ vy-=12*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
+ const hut=Math.abs(pos.x-6)<2.5&&Math.abs(pos.z-6)<2;pos.y+=((hut?.5:groundY(pos.x,pos.z))+jy-pos.y)*Math.min(1,dt*14);
+ if(moving&&!jy&&(stepT-=dt)<=0){step(run?.35:.2);stepT=run?.27:.45}
+ player.position.copy(pos);
+ if(moving)player.rotation.y=Math.atan2(mx,mz);if(swing>0)player.rotation.y=Math.atan2(fx,fz);
+ const w=moving?Math.sin(performance.now()/(run?80:130))*.65:0,[l1,a1,l2,a2]=player.limbs;l1.rotation.x=w;l2.rotation.x=-w;a1.rotation.x=-w*.7;
+ swing=Math.max(0,swing-dt);a2.rotation.x=swing?-2.2+Math.sin(swing/.45*3.14)*1.6:w*.4;player.net.visible=netOn;
+ if(lightOn){bat=Math.max(0,bat-dt*1.4);if(!bat){lightOn=false;say('Baterai habis, tekan R')}}
+ for(const b of items){b.rotation.y+=dt*2;if(b.visible&&b.position.distanceTo(pos)<1.6){b.visible=false;S.bat=Math.min(9,S.bat+1);save();say('Baterai ditemukan')}}
+ for(const f of frogs){const p=f.position,dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz);
+  const alert=A.flee*(run?1.8:moving?.8:.3)*(netOn?1:.75)*(lightOn&&A.night?.65:1);
+  if(f.jt>0){f.jt-=dt;p.x=clamp(p.x+f.vx*dt,-35,35);p.z=clamp(p.z+f.vz*dt,-35,35);p.y=groundY(p.x,p.z)+Math.sin(clamp(f.jt/.55,0,1)*3.14)*.7}
+  else{p.y=groundY(p.x,p.z);f.scale.y=TYPES[f.type].s*(1+Math.sin(wind.value*5+f.id)*.05);f.wait-=dt;if(d<alert&&f.wait<1)hop(f,true);else if(f.wait<=0)hop(f)}
+  if((f.croak-=dt)<=0){f.croak=R(3,9);const v=clamp(1-d/28,0,1),pan=d?clamp((dx*-fz+dz*fx)/d,-1,1):0,q=190+f.type*90;
+   for(let i=0;i<2+(f.type>1);i++)tone(q,.14,v*v*.5,'sawtooth',q*.6,i*.18,'fx',pan)}}
+ timeLeft-=dt;if(timeLeft<=0)finish(false);
+ if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
+ $('stat').innerHTML=`Skor ${lscore}<br>Stamina<div class="bar"><i style="width:${stam}%"></i></div>Senter ${lightOn?'nyala':'mati'}, cadangan ${S.bat}<div class="bar"><i style="width:${bat}%"></i></div>Wadah ${jar.length}/${cap()}, ${netOn?'jaring':'tangan'}`;
+ const near=Math.min(...frogs.map(f=>f.position.distanceTo(pos)));
+ $('mis').innerHTML=`Level ${S.level}<br>Waktu ${Math.ceil(timeLeft)} dtk<br>Kodok ${caught}/${need()}${needRare()?`<br>Langka ${Math.min(1,rareC)}/1`:''}<br>Kodok terdekat ${Math.round(near)} m`}
+function camera(dt,t){const A=AREAS[S.area];
+ if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const cs=$('chars').classList.contains('on'),side=innerWidth>innerHeight;
+  if(cs){player.rotation.y=t*.6;cam.position.set(6,2,13);cam.lookAt(side?4.7:6,1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
+ else{const head=pos.clone().add(new THREE.Vector3(0,1.65,0)),f=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  player.visible=!fp;
+  if(fp)cam.position.copy(head);else{let d=.3,p=head.clone();while(d<S.s.dist){const n=head.clone().addScaledVector(f,-d-.2);if(hit(n.x,n.z,.2)&&n.y<3.2)break;p=n;d+=.2}p.y=Math.max(p.y,.6);camP.lerp(p,1-Math.exp(-dt*14));cam.position.copy(camP)}
+  cam.lookAt(cam.position.clone().addScaledVector(f,10));
+  torch.position.copy(head);torch.target.position.copy(head).addScaledVector(f,8);torch.intensity=lightOn?2.2:0}
+ if(cam.fov!=S.s.fov){cam.fov=S.s.fov;cam.updateProjectionMatrix()}
+ sun.position.set(pos.x-18,S.area==1?14:32,pos.z+12);sun.target.position.copy(pos);
+ clouds.position.x=(t*.8)%60-30;
+ const wp=water.geometry.attributes.position;for(let i=0;i<wp.count;i++)wp.setZ(i,Math.sin(t*2+wp.getX(i)*1.3+wp.getY(i)*3)*.025);wp.needsUpdate=true;
+ if(rain){const p=rain.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*13;if(y<0)y+=15;p.setY(i,y)}p.needsUpdate=true;rain.position.set(cam.position.x,0,cam.position.z)}
+ if(flies){flies.position.y=Math.sin(t)*.3;flies.material.opacity=1}
+ birds.forEach((b,i)=>{const a=t*.15+i*.25;b.position.set(Math.cos(a)*30,13+i*.5,Math.sin(a)*30);b.rotation.y=-a;b.children.forEach((w,j)=>w.rotation.z=Math.sin(t*7+i)*(j?-.5:.5))});
+ if(AC){amb[0].gain.value=state=='play'?(A.mount?.35:.12)*(1+Math.sin(t*.7)*.4):.06;amb[1].gain.value=A.rain&&state!='menu'?.16:0;
+  if(birds.length&&Math.random()<dt*.35){const q=R(1800,3200);tone(q,.1,.07,'sine',q*1.4);tone(q*1.2,.12,.06,'sine',q*.8,.13)}}}
+
+const CH={char:['Karakter',['Budi','Sari','Pak Tani']],outfit:['Pakaian',['Kaos','Rompi petualang','Baju petani','Jas hujan']],shirt:['Warna baju',['#d9432f','#2e74c9','#2f9e62','#f2b134','#eeeeee','#7b4bb0']],hat:['Topi',['Tanpa','Caping','Topi']],hatc:['Warna topi',['#d8b45a','#d9432f','#253c6e','#222222']],shoes:['Sepatu',['#3a2a1c','#222222','#f4f4f4','#d9432f','#e8b820']],bag:['Tas (kapasitas 8, 14, 12)',['Tanpa','Ransel','Selempang']],bagc:['Warna tas',['#2b5f9e','#4d5d2f','#a3322a','#222222']]};
+function opts(){const o=$('opts');o.innerHTML='';for(const k in CH){const r=document.createElement('div');r.className='row';r.innerHTML=`<b>${CH[k][0]}</b>`;
+ CH[k][1].forEach((v,i)=>{const b=document.createElement('button'),col=v[0]=='#',val=col?v:i;if(col){b.className='sw';b.style.background=v;b.ariaLabel=CH[k][0]+' '+(i+1)}else b.textContent=v;if(S.c[k]===val)b.classList.add('sel');
+ b.onclick=()=>{S.c[k]=val;save();scene.remove(player);player=makeChar();scene.add(player);opts()};r.append(b)});o.append(r);o.style.display='grid';o.style.gap='6px'}}
+function areas(){$('alist').innerHTML='';AREAS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.n;if(i==S.area)b.className='sel';b.onclick=()=>{S.area=i;save();build();areas()};$('alist').append(b)});$('ainfo').textContent=AREAS[S.area].d}
+function inv(){$('ilist').innerHTML=`<p>Koleksi:<br>${TYPES.map((t,i)=>`${S.col[i]?t.n:'???'}: ${S.col[i]}`).join('<br>')}</p><p>Wadah: ${jar.map(t=>TYPES[t].n).join(', ')||'kosong'} (${jar.length}/${cap()})<br>Senter: ${Math.round(bat)}%, baterai cadangan: ${S.bat}<br>Jaring: ${netOn?'dipasang':'disimpan'}</p>`;
+ [['Pakai baterai',useBat],['Pasang atau lepas jaring',toggleNet],['Lepaskan kodok dari wadah',()=>{jar=[]}]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{f();inv()};$('ilist').append(b,' ')})}
+for(const[k,n,a,b,s]of[['vol','Volume utama',0,1,.05],['music','Musik',0,1,.05],['sfx','Efek suara',0,1,.05],['sens','Sensitivitas',.3,2.5,.1],['fov','Sudut pandang (FOV)',55,95,1],['dist','Jarak kamera',2.5,8,.5],['quality','Grafis (rendah ke tinggi)',0,2,1],['invert','Balik sumbu Y',0,1,1]]){
+ const l=document.createElement('label');l.innerHTML=`${n}<input type="range" min="${a}" max="${b}" step="${s}" value="${S.s[k]}">`;
+ l.lastChild.onchange=l.lastChild.oninput=e=>{S.s[k]=+e.target.value;save();vol();if(k=='quality'&&e.type=='change'){resize();if(state=='menu')build();else say('Detail padi berubah pada misi berikutnya')}};$('slist').append(l)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(!b)return;audio();tone(600,.07,.15);const{go,act:a}=b.dataset;
+ if(go){if(['settings','help','inv'].includes(go))back=state=='pause'?'pause':'menu';show(go);if(go=='areas')areas()}
+ if(a=='play')start();if(a=='back')show(back);if(a=='resume'){state='play';show();lock()}
+ if(a=='quit'){state='menu';build();pos.set(6,0,14);show('menu')}
+ if(a=='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f?f.catch(()=>alertMsg(b)):f===undefined&&alertMsg(b)}});
+const alertMsg=b=>b.textContent='Fullscreen tidak didukung di sini';
+addEventListener('keydown',e=>{if(e.code=='Escape'){if(state=='play')pause();else if(state=='pause'){state='play';show();lock()}return}if(state=='play'){e.preventDefault();keys[e.code]=1;if(!e.repeat)act(e.code)}});
+addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>keys={});
+let locked=false;document.addEventListener('pointerlockchange',()=>{const n=!!document.pointerLockElement;if(locked&&!n)pause();locked=n});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const look=(x,y)=>{yaw-=x*.0025*S.s.sens;pitch=clamp(pitch-y*.0025*S.s.sens*(S.s.invert?-1:1),-1.1,.8)};
+let drag=null,lx,ly;const cv=ren.domElement;
+cv.onpointerdown=e=>{if(state!='play')return;drag=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);if(e.pointerType=='mouse')lock()};
+cv.onpointermove=e=>{if(state=='play'&&!locked&&e.pointerId===drag){look((e.clientX-lx)*1.8,(e.clientY-ly)*1.8);lx=e.clientX;ly=e.clientY}};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+addEventListener('mousemove',e=>{if(locked&&state=='play')look(e.movementX,e.movementY)});
+const J=$('joy');let jid=null;
+const jm=e=>{if(e.pointerId!==jid)return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;$('knob').style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
+J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jm(e)};J.onpointermove=jm;
+J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;$('knob').style.transform=''};
+[['Tangkap','KeyE',14,30],['Lompat','Space',80,30],['Lari','ShiftLeft',14,92],['Senter','KeyF',80,92],['Kamera','KeyC',14,154],['Jaring','KeyQ',80,154],['Baterai','KeyR',14,216],['Pause','Escape',80,216]].forEach(([n,k,r,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`right:${r}px;bottom:${y}px`;
+ b.onpointerdown=e=>{e.preventDefault();if(k=='Escape')return pause();if(k=='ShiftLeft'){keys[k]=!keys[k];b.classList.toggle('sel',keys[k])}else act(k)};$('touch').append(b)});
+
+resize();build();show('menu');
+let last=performance.now();
+(function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
+ if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
+</script><script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
+ib.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;ib.hidden=true};
+</script></body></html>
