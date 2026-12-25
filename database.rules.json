@@ -1,0 +1,17 @@
+{"rules":{
+ "users":{"$uid":{".read":"auth.uid===$uid",".write":"auth.uid===$uid",
+   "coin":{".validate":"newData.isNumber() && newData.val()>=0 && newData.val()<=10000000"}}},
+ "rooms":{"$r":{
+  ".read":"auth!=null && root.child('rooms/'+$r+'/members/'+auth.uid).exists()",
+  "meta":{".read":"auth!=null",
+   "host":{".write":"root.child('rooms/'+$r+'/members/'+auth.uid).exists() && ((newData.val()===auth.uid && (!data.exists() || data.val()===auth.uid || !root.child('rooms/'+$r+'/members/'+data.val()).exists())) || (!newData.exists() && data.val()===auth.uid))"},
+   "area":{".write":"root.child('rooms/'+$r+'/meta/host').val()===auth.uid",".validate":"newData.isNumber() && newData.val()>=0 && newData.val()<=4"}},
+  "slots":{"$s":{".write":"auth!=null && ((!data.exists() && newData.val()===auth.uid) || (data.val()===auth.uid && (!newData.exists() || newData.val()===auth.uid)))",".validate":"$s.matches(/^[0-5]$/)"}},
+  "members":{"$uid":{".write":"auth.uid===$uid",".validate":"newData.isString() && root.child('rooms/'+$r+'/slots/'+newData.val()).val()===auth.uid"}},
+  "players":{"$uid":{".write":"auth.uid===$uid && (!newData.exists() || root.child('rooms/'+$r+'/members/'+auth.uid).exists())",".validate":"newData.hasChildren(['n','x','z']) && newData.child('n').isString() && newData.child('n').val().length<=12"}},
+  "frogs":{".write":"root.child('rooms/'+$r+'/meta/host').val()===auth.uid",
+   "$f":{".validate":"newData.hasChildren(['t','x','z'])",".write":"!newData.exists() && root.child('rooms/'+$r+'/claims/'+$f).val()===auth.uid"}},
+  "king":{".write":"root.child('rooms/'+$r+'/meta/host').val()===auth.uid"},
+  "claims":{".write":"!newData.exists() && root.child('rooms/'+$r+'/meta/host').val()===auth.uid",
+   "$f":{".write":"!data.exists() && newData.val()===auth.uid && root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/frogs/'+$f).exists()"}}
+ }}}}

@@ -31,17 +31,24 @@ p{max-width:560px;line-height:1.35}label{display:flex;gap:12px;width:340px;max-w
 #joy{position:absolute;left:20px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:var(--ac)}
 @media(prefers-reduced-motion:reduce){.screen{transition:none}}
+input{font:inherit;padding:8px;width:160px;user-select:text;-webkit-user-select:text}#pick{justify-content:flex-end;align-items:center;transform:none;background:linear-gradient(0deg,var(--pn) 25%,transparent 45%)}#pick .row{justify-content:center}
+#map{position:absolute;right:8px;top:80px;width:min(150px,28vw);border-radius:50%;background:#12351fcc;border:2px solid #fff8}#warn{display:none;left:50%;top:12%;transform:translateX(-50%);background:#c4161c;width:max-content;max-width:60%}
+#touch button{border-radius:50%;clip-path:none;width:68px;height:68px;border:2px solid #fff8}#touch button:first-of-type{width:84px;height:84px;background:var(--ac);color:#17210f}
 </style></head><body>
 <div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div></div>
 
 <div class="screen menu on" id="menu"><h1>SAWAH<br>EXPLORER</h1><h2>Frog Hunter</h2>
-<button class="main" data-act="play">Play</button><button data-go="chars">Character Customization</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
+<button class="main" data-go="pick">Play</button><button data-go="shop">Toko &amp; Jual Kodok</button><button data-go="chars">Character Customization</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
 <div class="screen" id="chars"><h2>Karakter</h2><div id="opts"></div><button class="main" data-go="menu">Simpan</button></div>
+<div class="screen" id="pick"><div class="row"><button data-cy="c,-1">◀</button><b id="cname"></b><button data-cy="c,1">▶</button><button data-cy="a,-1">◀</button><b id="aname"></b><button data-cy="a,1">▶</button></div>
+<div class="row"><input id="nm" maxlength="12" placeholder="Nama"><input id="rm" maxlength="8" placeholder="Kode room (opsional)"></div>
+<div class="row"><button class="main" data-act="play">Mulai</button><button data-go="shop">Toko</button><button data-go="menu">Kembali</button></div></div>
+<div class="screen" id="shop"><div id="slist2"></div><button class="main" data-act="back">Kembali</button></div>
 <div class="screen" id="areas"><h2>Pilih area</h2><div id="alist" class="menu" style="display:grid;gap:7px"></div><p id="ainfo"></p><button class="main" data-act="play">Main di sini</button><button data-go="menu">Kembali</button></div>
 <div class="screen" id="settings"><h2>Settings</h2><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
 <div class="screen" id="help"><h2>Cara bermain</h2><p>Dengarkan suara kodok, dekati pelan-pelan, arahkan pandangan, lalu tekan E. Berlari membuat kodok cepat kabur. Penuhi target misi sebelum waktu habis. Setor isi wadah di gubuk (tekan E) untuk bonus skor dan isi ulang baterai.</p>
-<p>WASD bergerak, mouse melihat (klik layar; bisa juga diseret), Shift berlari, Space melompat, E menangkap, F senter, C ganti kamera, Q pasang/lepas jaring, R ganti baterai, I tas, Esc pause.</p><p>Di ponsel: joystick kiri, seret sisi kanan untuk melihat, dan tombol aksi.</p><button class="main" data-act="back">Kembali</button></div>
+<p>WASD bergerak, mouse melihat, Shift berlari, Space melompat, X bungkuk, E menangkap, Q jaring, I tas, Esc pause. Di ponsel: joystick dan tombol. Lari jika Raja Kodok muncul.</p><button class="main" data-act="back">Kembali</button></div>
 <div class="screen menu" id="pause"><h2>Pause</h2><button class="main" data-act="resume">Lanjutkan</button><button data-go="inv">Tas</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-act="quit">Menu utama</button></div>
 <div class="screen" id="inv"><h2>Tas &amp; koleksi</h2><div id="ilist"></div><button class="main" data-act="back">Kembali</button></div>
 <div class="screen menu" id="end"><h2 id="etitle"></h2><p id="etext"></p><button class="main" data-act="play">Lanjut main</button><button data-act="quit">Menu utama</button></div>
@@ -115,12 +122,14 @@ function build(){
  water=mesh(scene,new THREE.PlaneGeometry(90,2.3,90,3),M(0x3d7f86,{roughness:.08,metalness:.5,transparent:true,opacity:.85}),0,.07,0);water.rotation.x=-Math.PI/2;
  [-1.4,1.4].forEach(z=>mesh(scene,box(80,.3,.35),0x8d887a,0,.08,z));
  // padi
- const v=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.12,z=Math.sin(a)*.12,h=R(.45,.75);v.push(x-.03,0,z,x+.03,0,z,x*2.6,h,z*2.6)}
- const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.computeVertexNormals();
- const rm=M(S.area==1?0xc2a63a:0x79b535,{side:THREE.DoubleSide});
+ const v=[],cl=[],tri=(c,...p)=>{v.push(...p);for(let i=1;i<9;i+=3){const k=.4+p[i];cl.push(c[0]*k,c[1]*k,c[2]*k)}},gc=S.area==1?[.6,.4,.05]:[.18,.45,.06];
+ for(let i=0;i<8;i++){const a=i*2.4,x=Math.cos(a),z=Math.sin(a),h=R(.45,.8),P=(r,y,w)=>[x*r-z*w,y,z*r+x*w],p=P(.04,0,-.025),q=P(.04,0,.025),m=P(.13,h*.75,-.018),n=P(.13,h*.75,.018),e=P(.32,h*.85,0);
+  tri(gc,...p,...q,...n);tri(gc,...p,...n,...m);tri(gc,...m,...n,...e);if(i%3==0)tri([.8,.6,.12],...P(.2,h,0),...P(.27,h*.88,.04),...P(.27,h*.88,-.04))}
+ const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));bg.computeVertexNormals();
+ const rm=M(0xffffff,{side:THREE.DoubleSide,vertexColors:true});
  rm.onBeforeCompile=s=>{s.uniforms.uT=wind;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed.x+=sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*position.y*position.y*${A.mount||A.rain?'.4':'.18'};`)};
- const n=[3500,8000,15000][q],rice=new THREE.InstancedMesh(bg,rm,n),d=new THREE.Object3D();let k=0;
+ const n=[2500,6000,11000][q],rice=new THREE.InstancedMesh(bg,rm,n),d=new THREE.Object3D();let k=0;
  const side=Math.ceil(Math.sqrt(n*1.25)),st=72/side;
  for(let i=0;i<side&&k<n;i++)for(let j=0;j<side&&k<n;j++){const x=-36+i*st+R(-.1,.1),z=-36+j*st+R(-.1,.1);if(onBund(x,z)||Math.abs(z)<2||(x>0&&x<12&&z>0&&z<12))continue;d.position.set(x,0,z);d.rotation.y=R(0,6);d.scale.setScalar(R(.75,1.15));d.updateMatrix();rice.setMatrixAt(k++,d.matrix)}
  rice.count=k;rice.receiveShadow=true;rice.frustumCulled=false;scene.add(rice);
@@ -190,11 +199,11 @@ function act(k){if(state!='play')return;
  if(k=='Space'&&jy<=0){vy=4.6;step(.3)}
  if(k=='KeyE')grab()}
 function grab(){if(swing>0)return;swing=.45;tone(500,.25,.15,'sawtooth',120);
- const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best,bd=netOn?3:1.8;
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best,bd=netOn?NETS[S.c.net].r:1.8;
  for(const f of frogs){const dx=f.position.x-pos.x,dz=f.position.z-pos.z,d=Math.hypot(dx,dz);if(d<bd&&(d<.9||(dx*fx+dz*fz)/d>.4)){best=f;bd=d}}
- if(!best){if(Math.hypot(pos.x-6,pos.z-6)<4){const b=jar.reduce((a,t)=>a+Math.ceil(TYPES[t].p/2),0);S.score+=b;lscore+=b;say(jar.length?`Disetor: bonus ${b}`:'Baterai senter diisi penuh');jar=[];bat=100;save()}else say('Tidak ada kodok dalam jangkauan');return}
+ if(!best){if(Math.hypot(pos.x-6,pos.z-6)<4){const b=jar.reduce((a,t)=>a+Math.ceil(TYPES[t].p/2),0);S.score+=b;lscore+=b;say(jar.length?`Disetor: bonus ${b}`:'Jual kodok di menu Toko');jar=[];bat=100;save()}else say('Tidak ada kodok dalam jangkauan');return}
  if(jar.length>=cap())return say('Wadah penuh, setor di gubuk');
- const t=TYPES[best.type];if(Math.random()>t.ch+(netOn?0:-.1)){hop(best,true);return say(`${t.n} lolos!`)}
+ const t=TYPES[best.type];if(Math.random()>t.ch+(netOn?NETS[S.c.net].b:-.1)){hop(best,true);return say(`${t.n} lolos!`)}
  scene.remove(best);frogs.splice(frogs.indexOf(best),1);jar.push(best.type);S.col[best.type]++;caught++;if(best.type)rareC++;S.score+=t.p;lscore+=t.p;save();
  [523,659,784,1046].slice(0,2+best.type).forEach((f,i)=>tone(f,.2,.25,'square',f,i*.09));say(`${t.n} tertangkap, +${t.p}`);spawn();
  if(caught>=need()&&rareC>=needRare())finish(true)}
@@ -204,7 +213,7 @@ function update(dt){const A=AREAS[S.area];
  let ix=(keys.KeyD||0)-(keys.KeyA||0)+joy.x,iz=(keys.KeyW||0)-(keys.KeyS||0)-joy.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  const moving=l>.1,run=moving&&(keys.ShiftLeft||keys.ShiftRight)&&!tired;
  stam=clamp(stam+(run?-18:12)*dt,0,100);if(!stam)tired=true;if(stam>30)tired=false;
- let sp=run?6:3.2;if(jy<=0&&!onBund(pos.x,pos.z))sp*=A.rain?.65:.8;
+ let sp=run?6:keys.crouch?1.5:3.2;if(jy<=0&&!onBund(pos.x,pos.z))sp*=A.rain?.65:.8;
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=(fx*iz-fz*ix)*sp*dt,mz=(fz*iz+fx*ix)*sp*dt;
  const nx=clamp(pos.x+mx,-39,39),nz=clamp(pos.z+mz,-39,39);if(!hit(nx,pos.z))pos.x=nx;if(!hit(pos.x,nz))pos.z=nz;
  vy-=12*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
@@ -217,7 +226,7 @@ function update(dt){const A=AREAS[S.area];
  if(lightOn){bat=Math.max(0,bat-dt*1.4);if(!bat){lightOn=false;say('Baterai habis, tekan R')}}
  for(const b of items){b.rotation.y+=dt*2;if(b.visible&&b.position.distanceTo(pos)<1.6){b.visible=false;S.bat=Math.min(9,S.bat+1);save();say('Baterai ditemukan')}}
  for(const f of frogs){const p=f.position,dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz);
-  const alert=A.flee*(run?1.8:moving?.8:.3)*(netOn?1:.75)*(lightOn&&A.night?.65:1);
+  const alert=A.flee*(run?1.8:keys.crouch?.25:moving?.8:.3)*(netOn?1:.75)*(lightOn&&A.night?.65:1);
   if(f.jt>0){f.jt-=dt;p.x=clamp(p.x+f.vx*dt,-35,35);p.z=clamp(p.z+f.vz*dt,-35,35);p.y=groundY(p.x,p.z)+Math.sin(clamp(f.jt/.55,0,1)*3.14)*.7}
   else{p.y=groundY(p.x,p.z);f.scale.y=TYPES[f.type].s*(1+Math.sin(wind.value*5+f.id)*.05);f.wait-=dt;if(d<alert&&f.wait<1)hop(f,true);else if(f.wait<=0)hop(f)}
   if((f.croak-=dt)<=0){f.croak=R(3,9);const v=clamp(1-d/28,0,1),pan=d?clamp((dx*-fz+dz*fx)/d,-1,1):0,q=190+f.type*90;
@@ -228,8 +237,8 @@ function update(dt){const A=AREAS[S.area];
  const near=Math.min(...frogs.map(f=>f.position.distanceTo(pos)));
  $('mis').innerHTML=`Level ${S.level}<br>Waktu ${Math.ceil(timeLeft)} dtk<br>Kodok ${caught}/${need()}${needRare()?`<br>Langka ${Math.min(1,rareC)}/1`:''}<br>Kodok terdekat ${Math.round(near)} m`}
 function camera(dt,t){const A=AREAS[S.area];
- if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const cs=$('chars').classList.contains('on'),side=innerWidth>innerHeight;
-  if(cs){player.rotation.y=t*.6;cam.position.set(6,2,13);cam.lookAt(side?4.7:6,1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
+ if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const pk=$('pick').classList.contains('on'),cs=pk||$('chars').classList.contains('on'),side=innerWidth>innerHeight;
+  if(cs){player.rotation.y=t*.6;cam.position.set(6,2,13);cam.lookAt(!pk&&side?4.7:6,pk?.6:1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
  else{const head=pos.clone().add(new THREE.Vector3(0,1.65,0)),f=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   player.visible=!fp;
   if(fp)cam.position.copy(head);else{let d=.3,p=head.clone();while(d<S.s.dist){const n=head.clone().addScaledVector(f,-d-.2);if(hit(n.x,n.z,.2)&&n.y<3.2)break;p=n;d+=.2}p.y=Math.max(p.y,.6);camP.lerp(p,1-Math.exp(-dt*14));cam.position.copy(camP)}
@@ -256,7 +265,7 @@ for(const[k,n,a,b,s]of[['vol','Volume utama',0,1,.05],['music','Musik',0,1,.05],
  const l=document.createElement('label');l.innerHTML=`${n}<input type="range" min="${a}" max="${b}" step="${s}" value="${S.s[k]}">`;
  l.lastChild.onchange=l.lastChild.oninput=e=>{S.s[k]=+e.target.value;save();vol();if(k=='quality'&&e.type=='change'){resize();if(state=='menu')build();else say('Detail padi berubah pada misi berikutnya')}};$('slist').append(l)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(!b)return;audio();tone(600,.07,.15);const{go,act:a}=b.dataset;
- if(go){if(['settings','help','inv'].includes(go))back=state=='pause'?'pause':'menu';show(go);if(go=='areas')areas()}
+ if(go){if(['settings','help','inv','shop'].includes(go))back=document.querySelector('.screen.on')?.id||'menu';show(go);if(go=='areas')areas()}
  if(a=='play')start();if(a=='back')show(back);if(a=='resume'){state='play';show();lock()}
  if(a=='quit'){state='menu';build();pos.set(6,0,14);show('menu')}
  if(a=='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f?f.catch(()=>alertMsg(b)):f===undefined&&alertMsg(b)}});
@@ -275,14 +284,14 @@ const J=$('joy');let jid=null;
 const jm=e=>{if(e.pointerId!==jid)return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;$('knob').style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
 J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jm(e)};J.onpointermove=jm;
 J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;$('knob').style.transform=''};
-[['Tangkap','KeyE',14,30],['Lompat','Space',80,30],['Lari','ShiftLeft',14,92],['Senter','KeyF',80,92],['Kamera','KeyC',14,154],['Jaring','KeyQ',80,154],['Baterai','KeyR',14,216],['Pause','Escape',80,216]].forEach(([n,k,r,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`right:${r}px;bottom:${y}px`;
+[['TANGKAP','KeyE',16,24],['Lompat','Space',112,24],['Lari','ShiftLeft',16,118],['Bungkuk','KeyX',96,100],['II','Escape',16,190]].forEach(([n,k,r,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`right:${r}px;bottom:${y}px`;
  b.onpointerdown=e=>{e.preventDefault();if(k=='Escape')return pause();if(k=='ShiftLeft'){keys[k]=!keys[k];b.classList.toggle('sel',keys[k])}else act(k)};$('touch').append(b)});
 
 resize();build();show('menu');
 let last=performance.now();
 (function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
  if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
-</script><script>
+</script><script src="config.js"></script><script src="upgrade.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ask;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
