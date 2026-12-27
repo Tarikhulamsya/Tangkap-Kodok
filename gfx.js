@@ -42,11 +42,10 @@ function preview(){if(!pv){pv=renderer(240,300);pvScene=studio();pvCam=new THREE
 (function turn(){requestAnimationFrame(turn);if(!pv||!pv.domElement.isConnected||!pv.domElement.closest('.screen.on'))return;if(auto)spin+=.008;pvChar.rotation.y=spin;pv.render(pvScene,pvCam)})();
 function wear(i){if(!owned(i)){if(S.coin<i[3])return say('Koin kurang'),false;S.coin-=i[3];S.own.push(i[0]+i[1])}S.c[i[0]]=i[1];trial={...S.c,...trial,[i[0]]:i[1]};save();scene.remove(player);player=makeChar();scene.add(player);return true}
 renderShop=el=>{trial||={...S.c};el.innerHTML=`<h2>Koin: ${S.coin}</h2>`;const add=(p,tag,cls,text,fn)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;if(fn)e.onclick=fn;p.append(e);return e},again=()=>renderShop(el);
- TYPES.forEach((t,i)=>{if(S.inv[i])btn(el,`Jual ${t.n} x${S.inv[i]}: +${t.p*S.inv[i]}`,()=>{S.coin+=t.p*S.inv[i];S.inv[i]=0;save();tone(880,.2,.3);again()})});
  const wrap=add(el,'div','shopw'),left=add(wrap,'div','shopl'),right=add(wrap,'div','shopr');left.append(preview());
  const views=add(left,'div','row');for(const[n,a]of[['Depan',0],['Samping',Math.PI/2],['Belakang',Math.PI]])btn(views,n,()=>{auto=false;spin=a});btn(views,'Reset',()=>{trial={...S.c};again()});
  const tabs=add(right,'div','row');for(const k in TABS)add(tabs,'button',k==tab?'sel':'',TABS[k],()=>{tab=k;again()});
- const grid=add(right,'div','cards');for(const i of SHOP.filter(i=>i[0]==tab)){const has=owned(i),on=S.c[i[0]]===i[1],c=add(grid,'div','card'+(trial[i[0]]===i[1]?' try':'')),im=add(c,'img','');im.src=thumb(i);im.alt=i[2];
+ const grid=add(right,'div','cards');for(const i of SHOP.filter(i=>i[0]==tab&&(el.id!='ilist'||owned(i)))){const has=owned(i),on=S.c[i[0]]===i[1],c=add(grid,'div','card'+(trial[i[0]]===i[1]?' try':'')),im=add(c,'img','');im.src=thumb(i);im.alt=i[2];
   c.onclick=()=>{trial={...trial,[i[0]]:i[1]};again()};add(c,'b','',i[2]);add(c,'small','',has?'Dimiliki':i[3]+' koin');
   add(c,'button',on?'':'main',on?'Dipakai':has?'Pakai':'Beli',e=>{e.stopPropagation();wear(i);again()})}};
 const qs=document.createElement('div');qs.className='row';['Rendah','Sedang','Tinggi'].forEach((n,i)=>btn(qs,'Grafis '+n,()=>{S.s.quality=i;save();resize();if(state=='menu')build();else say('Berlaku penuh pada permainan berikutnya')}));$('slist').prepend(qs);

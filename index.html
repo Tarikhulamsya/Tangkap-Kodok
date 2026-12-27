@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#0c241c;--pn:#0c241ce8;--tx:#f4f7e8;--ac:#ffd23f;--gr:#2f7d4a}
 *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:600 17px 'Barlow Condensed',sans-serif;touch-action:none}
-canvas{display:block;position:fixed;inset:0}
+body>canvas{display:block;position:fixed;inset:0}
 .screen{position:fixed;inset:0;padding:max(20px,env(safe-area-inset-top)) 6vw 30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px;opacity:0;visibility:hidden;transform:translateX(-40px);transition:.35s;overflow:auto;background:linear-gradient(100deg,var(--pn) 35%,transparent 80%);justify-content:safe center;touch-action:pan-y}
 .screen.on{opacity:1;visibility:visible;transform:none}
 h1{font:italic 800 clamp(48px,10vw,100px)/.85 'Barlow Condensed',sans-serif;text-shadow:4px 4px 0 var(--gr)}
@@ -23,7 +23,7 @@ button.sel,button.main{background:var(--ac);color:#17210f}
 p{max-width:560px;line-height:1.35}label{display:flex;gap:12px;width:340px;max-width:100%;justify-content:space-between}
 #hud,#touch{display:none;position:fixed;inset:0;pointer-events:none}
 .box{position:absolute;background:var(--pn);padding:7px 12px;border-radius:4px}
-#stat{left:8px;top:max(8px,env(safe-area-inset-top))}#mis{right:8px;top:max(8px,env(safe-area-inset-top));text-align:right}
+#stat{left:8px;top:max(8px,env(safe-area-inset-top))}
 .bar{width:150px;height:7px;background:#fff3;margin:2px 0 4px}.bar i{display:block;height:100%;background:var(--ac)}
 #msg{left:50%;top:22%;transform:translateX(-50%);text-align:center;transition:opacity .3s;opacity:0;width:max-content;max-width:90%}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%}
@@ -31,27 +31,32 @@ p{max-width:560px;line-height:1.35}label{display:flex;gap:12px;width:340px;max-w
 #joy{position:absolute;left:20px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:var(--ac)}
 @media(prefers-reduced-motion:reduce){.screen{transition:none}}
-input{font:inherit;padding:8px;width:160px;user-select:text;-webkit-user-select:text}#pick{justify-content:flex-end;align-items:center;transform:none;background:linear-gradient(0deg,var(--pn) 25%,transparent 45%)}#pick .row{justify-content:center}
-#map{position:absolute;right:8px;top:80px;width:min(150px,28vw);border-radius:50%;background:#12351fcc;border:2px solid #fff8}#warn{display:none;left:50%;top:12%;transform:translateX(-50%);background:#c4161c;width:max-content;max-width:60%}
+input{font:inherit;padding:8px;width:160px;user-select:text;-webkit-user-select:text}#warn{display:none;left:50%;top:12%;transform:translateX(-50%);background:#c4161c;width:max-content;max-width:60%}
 #touch button{border-radius:50%;clip-path:none;width:68px;height:68px;border:2px solid #fff8}#touch button:first-of-type{width:84px;height:84px;background:var(--ac);color:#17210f}
-#chars{justify-content:flex-start;transform:none;top:52%;background:var(--pn);align-items:center}
+
+#menu{justify-content:space-between;align-items:center;transform:none;background:none;padding:12px 8px}#menu h1{font-size:clamp(30px,7vw,60px)}
+.dock{display:grid;gap:6px;justify-items:center;width:min(620px,100%);background:#fffdf4ee;color:#1d3524;border-radius:22px;padding:10px;box-shadow:0 8px 30px #0006}.dock .row{justify-content:center}
+#where{display:flex;gap:6px;overflow-x:auto;width:100%;touch-action:pan-x}#where button{flex:0 0 130px;height:62px;text-shadow:0 1px 3px #000;clip-path:none;border-radius:12px;border:3px solid transparent}#where button.sel{border-color:var(--ac);color:#fff}
+.big{font-size:24px;width:100%}button{border-radius:12px;clip-path:none;box-shadow:0 3px 8px #0004}#sell{background:var(--pn)}.card i{display:block;width:54px;height:40px;margin:auto;border-radius:50%}
+@media(max-height:520px){#menu{align-items:flex-end}#menu h1{align-self:flex-start}.dock{width:52%;gap:3px}#where button{height:42px}}#mis{left:8px!important;right:auto!important;top:112px!important;text-align:left!important}
+#map{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:min(140px,26vw,27vh);border-radius:50%;background:#12351fcc;border:3px solid #fffdf4cc}
+#mis{left:8px;top:122px;max-width:170px;font-size:15px}#mbtn{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 18px + min(140px,26vw,27vh));pointer-events:auto}
+.box{border-radius:14px;box-shadow:0 4px 14px #0005}#pause{align-items:center;background:#0c241ccc;transform:none}#pause button{width:240px;text-align:center}
+#bag{background:var(--pn)}#nm{width:200px}
 </style></head><body>
-<div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i></div>
+<div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i><button id="mbtn">☰ Menu</button></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div></div>
 
-<div class="screen menu on" id="menu"><h1>SAWAH<br>EXPLORER</h1><h2>Frog Hunter</h2>
-<button class="main" data-go="pick">Play</button><button data-go="shop">Toko &amp; Jual Kodok</button><button data-go="chars">Pilih Karakter</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
-<div class="screen" id="chars"><h2>Pilih Karakter</h2><div id="opts"></div><button class="main" data-go="menu">Simpan</button></div>
-<div class="screen" id="pick"><div class="row"><button data-cy="c,-1">◀</button><b id="cname"></b><button data-cy="c,1">▶</button><button data-cy="a,-1">◀</button><b id="aname"></b><button data-cy="a,1">▶</button></div>
-<div class="row"><input id="nm" maxlength="12" placeholder="Nama"><input id="rm" maxlength="8" placeholder="Kode room (opsional)"></div>
-<div class="row"><button class="main" data-act="play">Mulai</button><button data-go="shop">Toko</button><button data-go="menu">Kembali</button></div></div>
-<div class="screen" id="shop"><div id="slist2"></div><button class="main" data-act="back">Kembali</button></div>
-<div class="screen" id="areas"><h2>Pilih area</h2><div id="alist" class="menu" style="display:grid;gap:7px"></div><p id="ainfo"></p><button class="main" data-act="play">Main di sini</button><button data-go="menu">Kembali</button></div>
-<div class="screen" id="settings"><h2>Settings</h2><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
+<div class="screen on" id="menu"><h1>TANGKAP KODOK</h1><div class="dock"><div class="row" id="who"></div><div id="where"></div><small id="adesc"></small>
+<button class="main big" data-act="play">MULAI BERMAIN</button></div></div>
+<div class="screen" id="sell"><h2>Jual Kodok</h2><div id="sl"></div><button class="main" data-act="back">Kembali</button></div>
+<div class="screen" id="shop"><h2>Toko</h2><div id="slist2"></div><button class="main" data-act="back">Kembali</button></div>
+<div class="screen" id="settings"><h2>Settings</h2><label>Nama pemain<input id="nm" maxlength="12" placeholder="Namamu"></label><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
 <div class="screen" id="help"><h2>Cara bermain</h2><p>Dengarkan suara kodok, dekati pelan-pelan, arahkan pandangan, lalu tekan E. Berlari membuat kodok cepat kabur. Penuhi target misi sebelum waktu habis. Setor isi wadah di gubuk (tekan E) untuk bonus skor dan isi ulang baterai.</p>
 <p>WASD bergerak, mouse melihat, Shift berlari, Space melompat, X bungkuk, E menangkap, Q jaring, I tas, Esc pause. Di ponsel: joystick dan tombol. Lari jika Raja Kodok muncul.</p><button class="main" data-act="back">Kembali</button></div>
-<div class="screen menu" id="pause"><h2>Pause</h2><button class="main" data-act="resume">Lanjutkan</button><button data-go="inv">Tas</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-act="quit">Menu utama</button></div>
-<div class="screen" id="inv"><h2>Tas &amp; koleksi</h2><div id="ilist"></div><button class="main" data-act="back">Kembali</button></div>
+<div class="screen menu" id="pause"><h2>Menu</h2><button class="main" data-act="resume">Lanjutkan</button><button data-go="bag">Tas</button><button data-go="shop">Toko</button><button data-go="inv">Koleksi</button><button data-go="sell">Jual Kodok</button><button data-go="settings">Pengaturan</button><button data-go="help">Bantuan</button><button data-act="quit">Menu utama</button></div>
+<div class="screen" id="bag"><h2>Tas</h2><div id="bl"></div><button class="main" data-act="back">Kembali</button></div>
+<div class="screen" id="inv"><h2>Koleksi</h2><div id="ilist"></div><button class="main" data-act="back">Kembali</button></div>
 <div class="screen menu" id="end"><h2 id="etitle"></h2><p id="etext"></p><button class="main" data-act="play">Lanjut main</button><button data-act="quit">Menu utama</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -166,6 +171,7 @@ function spawn(type,near){const A=AREAS[S.area],r=Math.random()-(A.rare||0);
  const g=new THREE.Group(),t=TYPES[type],m=M(t.c,{roughness:.3,emissive:t.c,emissiveIntensity:type==3?.5:type?.18:.04});
  mesh(g,ball(.2),m,0,.17,0,1,.7,1.25);mesh(g,ball(.14),m,0,.25,.2,1.15,.75,1);mesh(g,ball(.12),0xe6dca0,0,.11,.08,1.1,.6,1.4);
  for(const s of[-1,1]){mesh(g,ball(.065),m,s*.09,.34,.23);mesh(g,ball(.032,8),0x050505,s*.1,.36,.285);mesh(g,ball(.1),m,s*.2,.1,-.09,.7,.55,1.5);mesh(g,ball(.05),m,s*.15,.05,.21,1,.5,1.5)}
+ for(let i=0;i<6;i++)mesh(g,ball(.035,8),M(new THREE.Color(t.c).multiplyScalar(.55)),(i%2?1:-1)*(.05+i*.012),.3-i*.012,.04-i*.045,1,.35,1.2);mesh(g,new THREE.TorusGeometry(.085,.008,6,20,3.14),0x1c2a10,0,.23,.29).rotation.x=1.75;for(const e of[-1,1])for(let j=-1;j<2;j++){mesh(g,ball(.022,8),m,e*(.15+j*.04),.025,.29-Math.abs(j)*.02,1,.5,1.6);mesh(g,ball(.028,8),m,e*(.23+j*.045),.025,.04,1,.5,1.8)}
  g.scale.setScalar(t.s);const x=near?R(-9,18):R(-34,34),z=near?R(12,24):R(-34,34);g.position.set(x,groundY(x,z),z);g.rotation.y=R(0,6);
  Object.assign(g,{type,jt:0,wait:R(1,5),croak:R(0,6),vx:0,vz:0});scene.add(g);frogs.push(g)}
 
@@ -185,7 +191,7 @@ const need=()=>3+Math.min(S.level,9),needRare=()=>S.level>1?1:0,cap=()=>S.c.bag=
 function say(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=2.5}
 function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==id));
  const play=!id;$('hud').style.display=play?'block':'none';$('touch').style.display=play&&navigator.maxTouchPoints?'block':'none';
- if(id=='inv')inv();if(id=='chars'){opts()}
+ if(id=='inv')inv();
  $('best').textContent=`Level ${S.level}, total skor ${S.score}, rekor misi ${S.best}`}
 function start(){audio();build();pos.set(6,0,14);yaw=0;pitch=-.2;jy=vy=0;stam=bat=100;tired=lightOn=false;jar=[];caught=rareC=lscore=0;timeLeft=AREAS[S.area].time-Math.min(S.level,10)*4;state='play';show();say(`${AREAS[S.area].n}: tangkap ${need()} kodok${needRare()?', minimal 1 langka':''}`);lock()}
 function lock(){if(!navigator.maxTouchPoints){try{const p=ren.domElement.requestPointerLock();p&&p.catch(()=>{})}catch(e){}}}
@@ -239,8 +245,7 @@ function update(dt){const A=AREAS[S.area];
  const near=Math.min(...frogs.map(f=>f.position.distanceTo(pos)));
  $('mis').innerHTML=`Level ${S.level}<br>Waktu ${Math.ceil(timeLeft)} dtk<br>Kodok ${caught}/${need()}${needRare()?`<br>Langka ${Math.min(1,rareC)}/1`:''}<br>Kodok terdekat ${Math.round(near)} m`}
 function camera(dt,t){const A=AREAS[S.area];
- if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const pk=$('pick').classList.contains('on')||$('chars').classList.contains('on'),cs=pk||$('chars').classList.contains('on'),side=innerWidth>innerHeight;
-  if(cs){player.rotation.y=t*.6;cam.position.set(6,1.7,12.2);cam.lookAt(!pk&&side?4.7:6,pk?.45:1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
+ if(state=='menu'){const a=innerHeight>innerWidth;player.position.set(6,.5,9);player.rotation.y=Math.sin(t*.5)*.6;cam.position.set(6,2,a?14:13);cam.lookAt(6,a?.15:.4,9)}
  else{const head=pos.clone().add(new THREE.Vector3(0,1.65,0)),f=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   player.visible=!fp;
   if(fp)cam.position.copy(head);else{let d=.3,p=head.clone();while(d<S.s.dist){const n=head.clone().addScaledVector(f,-d-.2);if(hit(n.x,n.z,.2)&&n.y<3.2)break;p=n;d+=.2}p.y=Math.max(p.y,.6);camP.lerp(p,1-Math.exp(-dt*14));cam.position.copy(camP)}
@@ -256,18 +261,13 @@ function camera(dt,t){const A=AREAS[S.area];
  if(AC){amb[0].gain.value=state=='play'?(A.mount?.35:.12)*(1+Math.sin(t*.7)*.4):.06;amb[1].gain.value=A.rain&&state!='menu'?.16:0;
   if(birds.length&&Math.random()<dt*.35){const q=R(1800,3200);tone(q,.1,.07,'sine',q*1.4);tone(q*1.2,.12,.06,'sine',q*.8,.13)}}}
 
-const CH={char:['Karakter',['Chio','Najma']],outfit:['Pakaian',['Kaos','Rompi petualang','Baju petani','Jas hujan']],shirt:['Warna baju',['#d9432f','#2e74c9','#2f9e62','#f2b134','#eeeeee','#7b4bb0']],hat:['Topi',['Tanpa','Caping','Topi']],hatc:['Warna topi',['#d8b45a','#d9432f','#253c6e','#222222']],shoes:['Sepatu',['#3a2a1c','#222222','#f4f4f4','#d9432f','#e8b820']],bag:['Tas (kapasitas 8, 14, 12)',['Tanpa','Ransel','Selempang']],bagc:['Warna tas',['#2b5f9e','#4d5d2f','#a3322a','#222222']]};
-function opts(){const o=$('opts');o.innerHTML='';for(const k in CH){const r=document.createElement('div');r.className='row';r.innerHTML=`<b>${CH[k][0]}</b>`;
- CH[k][1].forEach((v,i)=>{const b=document.createElement('button'),col=v[0]=='#',val=col?v:i;if(col){b.className='sw';b.style.background=v;b.ariaLabel=CH[k][0]+' '+(i+1)}else b.textContent=v;if(S.c[k]===val)b.classList.add('sel');
- b.onclick=()=>{S.c[k]=val;save();scene.remove(player);player=makeChar();scene.add(player);opts()};r.append(b)});o.append(r);o.style.display='grid';o.style.gap='6px'}}
-function areas(){$('alist').innerHTML='';AREAS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.n;if(i==S.area)b.className='sel';b.onclick=()=>{S.area=i;save();build();areas()};$('alist').append(b)});$('ainfo').textContent=AREAS[S.area].d}
 function inv(){$('ilist').innerHTML=`<p>Koleksi:<br>${TYPES.map((t,i)=>`${S.col[i]?t.n:'???'}: ${S.col[i]}`).join('<br>')}</p><p>Wadah: ${jar.map(t=>TYPES[t].n).join(', ')||'kosong'} (${jar.length}/${cap()})<br>Senter: ${Math.round(bat)}%, baterai cadangan: ${S.bat}<br>Jaring: ${netOn?'dipasang':'disimpan'}</p>`;
  [['Pakai baterai',useBat],['Pasang atau lepas jaring',toggleNet],['Lepaskan kodok dari wadah',()=>{jar=[]}]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{f();inv()};$('ilist').append(b,' ')})}
 for(const[k,n,a,b,s]of[['vol','Volume utama',0,1,.05],['music','Musik',0,1,.05],['sfx','Efek suara',0,1,.05],['sens','Sensitivitas',.3,2.5,.1],['fov','Sudut pandang (FOV)',55,95,1],['dist','Jarak kamera',2.5,8,.5],['quality','Grafis (rendah ke tinggi)',0,2,1],['invert','Balik sumbu Y',0,1,1]]){
  const l=document.createElement('label');l.innerHTML=`${n}<input type="range" min="${a}" max="${b}" step="${s}" value="${S.s[k]}">`;
  l.lastChild.onchange=l.lastChild.oninput=e=>{S.s[k]=+e.target.value;save();vol();if(k=='quality'&&e.type=='change'){resize();if(state=='menu')build();else say('Detail padi berubah pada misi berikutnya')}};$('slist').append(l)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(!b)return;audio();tone(600,.07,.15);const{go,act:a}=b.dataset;
- if(go){if(['settings','help','inv','shop'].includes(go))back=document.querySelector('.screen.on')?.id||'menu';show(go);if(go=='areas')areas()}
+ if(go){if(['settings','help','inv','shop','sell','bag'].includes(go))back=document.querySelector('.screen.on')?.id||'menu';show(go);}
  if(a=='play')start();if(a=='back')show(back);if(a=='resume'){state='play';show();lock()}
  if(a=='quit'){state='menu';build();pos.set(6,0,14);show('menu')}
  if(a=='full'){const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f?f.catch(()=>alertMsg(b)):f===undefined&&alertMsg(b)}});
@@ -286,14 +286,14 @@ const J=$('joy');let jid=null;
 const jm=e=>{if(e.pointerId!==jid)return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;$('knob').style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
 J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jm(e)};J.onpointermove=jm;
 J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;$('knob').style.transform=''};
-[['TANGKAP','KeyE',16,24],['Lompat','Space',112,24],['Lari','ShiftLeft',16,118],['Bungkuk','KeyX',96,100],['II','Escape',16,190]].forEach(([n,k,r,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`right:${r}px;bottom:${y}px`;
+[['TANGKAP','KeyE',16,24],['Lompat','Space',112,24],['Lari','ShiftLeft',16,118],['Bungkuk','KeyX',96,100]].forEach(([n,k,r,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`right:${r}px;bottom:${y}px`;
  b.onpointerdown=e=>{e.preventDefault();if(k=='Escape')return pause();if(k=='ShiftLeft'){keys[k]=!keys[k];b.classList.toggle('sel',keys[k])}else act(k)};$('touch').append(b)});
 
 resize();build();show('menu');
 let last=performance.now();
 (function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
  if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
-</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
+</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="menu.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ask;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
