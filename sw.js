@@ -1,4 +1,4 @@
-const C='sawah-v8';
+const C='sawah-v9';
 const F=['./','index.html','config.js','net.js','gfx.js','alam.js','menu.js','upgrade.js','manifest.webmanifest','icon-192.png','icon-512.png','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
