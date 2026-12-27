@@ -1,0 +1,111 @@
+{
+ "rules": {
+  "users": {
+   "$uid": {
+    ".read": "auth.uid===$uid",
+    ".write": "auth.uid===$uid",
+    "coin": {
+     ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=10000000"
+    },
+    "inv": {
+     "$i": {
+      ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=100000"
+     }
+    },
+    "col": {
+     "$i": {
+      ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=1000000"
+     }
+    }
+   }
+  },
+  "active": {
+   "$uid": {
+    ".read": "auth.uid===$uid",
+    ".write": "auth.uid===$uid && (!data.exists() || root.child('rooms/'+data.child('r').val()+'/slots/'+data.child('s').val()+'/u').val()!==auth.uid)",
+    ".validate": "newData.child('r').isString() && newData.child('s').isString()"
+   }
+  },
+  "rooms": {
+   "$r": {
+    ".read": "auth!=null && (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid)",
+    "slots": {
+     ".read": "auth!=null",
+     "$s": {
+      ".write": "auth!=null && ((newData.exists() && root.child('active/'+auth.uid+'/r').val()===$r && root.child('active/'+auth.uid+'/s').val()===$s && (!data.exists() || data.child('u').val()===auth.uid || data.child('t').val()<now-30000)) || (!newData.exists() && data.child('u').val()===auth.uid))",
+      ".validate": "$r.matches(/^[0-4]-[1-9][0-9]{0,3}$/) && $s.matches(/^[0-9]$/) && newData.child('u').val()===auth.uid && newData.child('t').val()===now",
+      "u": {
+       ".validate": "newData.isString()"
+      },
+      "t": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "members": {
+     "$uid": {
+      ".write": "auth.uid===$uid",
+      ".validate": "newData.isString() && root.child('rooms/'+$r+'/slots/'+newData.val()+'/u').val()===auth.uid"
+     }
+    },
+    "players": {
+     "$uid": {
+      ".write": "auth.uid===$uid && (!newData.exists() || (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid))",
+      ".validate": "newData.hasChildren(['n','x','z']) && newData.child('n').isString() && newData.child('n').val().length<=12",
+      "x": {
+       ".validate": "newData.isNumber() && newData.val()>=-40 && newData.val()<=40"
+      },
+      "z": {
+       ".validate": "newData.isNumber() && newData.val()>=-40 && newData.val()<=40"
+      }
+     }
+    },
+    "meta": {
+     "host": {
+      ".write": "(root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid) && newData.val()===auth.uid && (!data.exists() || data.val()===auth.uid || !root.child('rooms/'+$r+'/members/'+data.val()).exists() || root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+data.val()).val()+'/u').val()!==data.val() || root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+data.val()).val()+'/t').val()<now-30000)"
+     }
+    },
+    "frogs": {
+     ".write": "(root.child('rooms/'+$r+'/meta/host').val()===auth.uid && (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid))",
+     "$f": {
+      ".write": "!newData.exists() && (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid) && root.child('rooms/'+$r+'/claims/'+$f).val()===auth.uid",
+      ".validate": "newData.hasChildren(['t','x','z'])",
+      "t": {
+       ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=6"
+      },
+      "x": {
+       ".validate": "newData.isNumber() && newData.val()>=-35 && newData.val()<=35"
+      },
+      "z": {
+       ".validate": "newData.isNumber() && newData.val()>=-35 && newData.val()<=35"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "king": {
+     ".write": "(root.child('rooms/'+$r+'/meta/host').val()===auth.uid && (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid))",
+     ".validate": "newData.hasChildren(['x','z'])",
+     "x": {
+      ".validate": "newData.isNumber() && newData.val()>=-45 && newData.val()<=45"
+     },
+     "z": {
+      ".validate": "newData.isNumber() && newData.val()>=-45 && newData.val()<=45"
+     },
+     "$other": {
+      ".validate": "false"
+     }
+    },
+    "claims": {
+     "$f": {
+      ".write": "!data.exists() && newData.val()===auth.uid && (root.child('rooms/'+$r+'/members/'+auth.uid).exists() && root.child('rooms/'+$r+'/slots/'+root.child('rooms/'+$r+'/members/'+auth.uid).val()+'/u').val()===auth.uid) && root.child('rooms/'+$r+'/frogs/'+$f).exists() && root.child('rooms/'+$r+'/players/'+auth.uid+'/x').val()-root.child('rooms/'+$r+'/frogs/'+$f+'/x').val()<8 && root.child('rooms/'+$r+'/players/'+auth.uid+'/x').val()-root.child('rooms/'+$r+'/frogs/'+$f+'/x').val()>-8 && root.child('rooms/'+$r+'/players/'+auth.uid+'/z').val()-root.child('rooms/'+$r+'/frogs/'+$f+'/z').val()<8 && root.child('rooms/'+$r+'/players/'+auth.uid+'/z').val()-root.child('rooms/'+$r+'/frogs/'+$f+'/z').val()>-8"
+     }
+    }
+   }
+  }
+ }
+}
