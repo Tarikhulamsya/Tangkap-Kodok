@@ -4,7 +4,7 @@ TYPES.forEach((t,i)=>{S.col[i]??=0;S.inv[i]??=0});AREAS[3].amb=.65;AREAS[3].i=.5
 const sp0=spawn;spawn=(t,n)=>{if(t==null){const r=Math.random()-(AREAS[S.area].rare||0);t=r<.02?3:r<.07?2:r<.13?6:r<.21?1:r<.34?5:r<.5?4:0}sp0(t,n)};
 const NETS=[{r:3,b:0,c:0xcccccc,s:1},{r:3.5,b:.05,c:0x35c8ff,s:1.2},{r:4,b:.1,c:0xff5ad0,s:1.4},{r:4.6,b:.2,c:0xffd23f,s:1.6}];
 makeChar=()=>{const c=S.c,o=c.outfit,g=new THREE.Group(),body=new THREE.Group(),torso=new THREE.Group(),skin=[0xc68a5a,0xd9a577,0xa86f47][c.char];
- const shirt=o==4?'#5fbf3a':o==5?'#e8edf2':c.shirt,pants=o==4||o==5?shirt:'#34435a';g.add(body);body.add(torso);torso.position.y=.82;g.torso=torso;g.body=body;g.knees=[];g.elbows=[];g.limbs=[];
+ const shirt=o==4?'#5fbf3a':o==5?'#e8edf2':c.shirt,pants=o==4||o==5?shirt:c.pants||'#34435a';g.add(body);body.add(torso);torso.position.y=.82;g.torso=torso;g.body=body;g.knees=[];g.elbows=[];g.limbs=[];
  const P=(p,a,m,x,y,z,...s)=>mesh(p,a,m,x,y,z,...s),grp=(p,x,y)=>{const q=new THREE.Group();q.position.set(x,y,0);p.add(q);return q};
  const seg=(p,a,b,l,col)=>{P(p,cyl(a,b,l,12),col,0,-l/2,0);P(p,ball(b,10),col,0,-l,0)};
  P(torso,new THREE.LatheGeometry([[0,0],[.2,0],[.18,.16],[.25,.45],[.2,.56],[.07,.62]].map(v=>new THREE.Vector2(...v)),16),shirt,0,0,0,1,1,.7);
