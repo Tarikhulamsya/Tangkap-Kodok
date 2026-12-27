@@ -1,14 +1,5 @@
 S.c.pants??='#34435a';
 if(S.s.fov==70)S.s.fov=62;if(S.s.dist==4.5)S.s.dist=4;
-const mc0=makeChar;makeChar=()=>{const g=mc0(),t=g.torso,c=S.c,skin=[0xc68a5a,0xd9a577,0xa86f47][c.char],P=(a,col,x,y,z,...s)=>mesh(t,a,col,x,y,z,...s);
- P(ball(.032),skin,0,.79,.185,.8,1.2,1);for(const x of[-.18,.18])P(ball(.04),skin,x,.81,0,.5,1,.7);
- for(let i=-3;i<4;i++)P(ball(.055,8),0x17110d,i*.042,.975-Math.abs(i)*.012,.11,1,.6,1);
- for(const x of[-.11,.11])P(ball(.028,8),0xd9806a,x,.76,.14,1,.6,.4);
- if(c.outfit<3){for(const x of[-.05,.05])P(box(.09,.04,.03),0xf1ead8,x,.57,.11).rotation.z=x*9;for(let i=0;i<3;i++)P(ball(.014,6),0xf1ead8,0,.45-i*.12,.175);P(cyl(.2,.2,.07,16),0x3b2a1a,0,.03,0,1,1,.72)}
- return g};
-const an0=animate;animate=(p,move,run,low,catching,t)=>{an0(p,move,run,low,catching,t);const air=p===player&&jy>0,[,a,,b]=p.limbs;
- a.rotation.z+=((air?-.9:-.08)-a.rotation.z)*.2;b.rotation.z+=((air?.9:.08)-b.rotation.z)*.2;
- if(air){p.knees.forEach(k=>k.rotation.x=1.1);p.torso.rotation.x=.2}if(catching)p.torso.rotation.y=Math.sin(swing*7)*.5};
 function tex(base,spots,rep){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
  for(let i=0;i<2600;i++){x.fillStyle=spots[i%spots.length];x.globalAlpha=R(.15,.6);x.beginPath();x.ellipse(R(0,256),R(0,256),R(1,6),R(1,3),R(0,3),0,7);x.fill()}
  const m=new THREE.CanvasTexture(c);m.wrapS=m.wrapT=THREE.RepeatWrapping;m.repeat.set(...rep);m.encoding=THREE.sRGBEncoding;return m}
@@ -42,9 +33,9 @@ function dress(look){const real=S.c;S.c=look;const g=makeChar();S.c=real;g.net.v
 function drop3(g){g.traverse(n=>{n.geometry&&n.geometry.dispose();n.material&&n.material.dispose()})}
 function studio(){const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x55442a,1));const l=new THREE.DirectionalLight(0xfff0d0,.9);l.position.set(2,4,3);s.add(l);return s}
 function renderer(w,h){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputEncoding=THREE.sRGBEncoding;r.setSize(w,h);return r}
-function thumb(i){const key=i[0]+i[1];if(thumbs[key])return thumbs[key];thumbR||=renderer(160,160);const s=studio(),g=dress({...DEF.c,pants:'#34435a',acc:0,net:0,[i[0]]:i[1]}),cam2=new THREE.PerspectiveCamera(30,1,.1,30),y={hat:1.75,shoes:.2,pants:.5,net:1}[i[0]]??1.1,z={hat:2,shoes:1.8,pants:2.6,net:5.5}[i[0]]??3.8;
+function thumb(i){const key=i[0]+i[1];if(thumbs[key])return thumbs[key];thumbR||=renderer(160,160);const s=studio(),g=dress({...DEF.c,pants:'#34435a',acc:0,net:0,[i[0]]:i[1]}),cam2=new THREE.PerspectiveCamera(30,1,.1,30),y={hat:1.45,shoes:.15,pants:.4,net:.7}[i[0]]??.85,z={hat:2.4,shoes:1.5,pants:2,net:4.5}[i[0]]??3.4;
  g.rotation.y=i[0]=='net'?-1:.35;s.add(g);cam2.position.set(0,y+.15,z);cam2.lookAt(0,y,0);thumbR.render(s,cam2);thumbs[key]=thumbR.domElement.toDataURL();drop3(g);return thumbs[key]}
-function preview(){if(!pv){pv=renderer(240,300);pvScene=studio();pvCam=new THREE.PerspectiveCamera(32,.8,.1,30);pvCam.position.set(0,1.25,4.3);pvCam.lookAt(0,1,0);
+function preview(){if(!pv){pv=renderer(240,300);pvScene=studio();pvCam=new THREE.PerspectiveCamera(32,.8,.1,30);pvCam.position.set(0,1.1,3.6);pvCam.lookAt(0,.85,0);
   const e=pv.domElement;e.style.cssText='position:static;touch-action:none;background:#ffffff18;border-radius:12px;flex:none';let x=null;
   e.onpointerdown=ev=>{x=ev.clientX;auto=false;e.setPointerCapture(ev.pointerId)};e.onpointermove=ev=>{if(x!=null){spin+=(ev.clientX-x)*.015;x=ev.clientX}};e.onpointerup=e.onpointercancel=()=>x=null}
  if(pvChar){pvScene.remove(pvChar);drop3(pvChar)}pvChar=dress(trial);pvScene.add(pvChar);return pv.domElement}

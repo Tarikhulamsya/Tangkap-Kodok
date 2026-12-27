@@ -34,13 +34,14 @@ p{max-width:560px;line-height:1.35}label{display:flex;gap:12px;width:340px;max-w
 input{font:inherit;padding:8px;width:160px;user-select:text;-webkit-user-select:text}#pick{justify-content:flex-end;align-items:center;transform:none;background:linear-gradient(0deg,var(--pn) 25%,transparent 45%)}#pick .row{justify-content:center}
 #map{position:absolute;right:8px;top:80px;width:min(150px,28vw);border-radius:50%;background:#12351fcc;border:2px solid #fff8}#warn{display:none;left:50%;top:12%;transform:translateX(-50%);background:#c4161c;width:max-content;max-width:60%}
 #touch button{border-radius:50%;clip-path:none;width:68px;height:68px;border:2px solid #fff8}#touch button:first-of-type{width:84px;height:84px;background:var(--ac);color:#17210f}
+#chars{justify-content:flex-start;transform:none;top:52%;background:var(--pn);align-items:center}
 </style></head><body>
 <div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div></div>
 
 <div class="screen menu on" id="menu"><h1>SAWAH<br>EXPLORER</h1><h2>Frog Hunter</h2>
-<button class="main" data-go="pick">Play</button><button data-go="shop">Toko &amp; Jual Kodok</button><button data-go="chars">Character Customization</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
-<div class="screen" id="chars"><h2>Karakter</h2><div id="opts"></div><button class="main" data-go="menu">Simpan</button></div>
+<button class="main" data-go="pick">Play</button><button data-go="shop">Toko &amp; Jual Kodok</button><button data-go="chars">Pilih Karakter</button><button data-go="areas">Area Selection</button><button data-go="settings">Settings</button><button data-go="help">How to Play</button><button data-go="inv">Koleksi &amp; Tas</button><button id="install" hidden>Pasang aplikasi</button><p id="best"></p></div>
+<div class="screen" id="chars"><h2>Pilih Karakter</h2><div id="opts"></div><button class="main" data-go="menu">Simpan</button></div>
 <div class="screen" id="pick"><div class="row"><button data-cy="c,-1">◀</button><b id="cname"></b><button data-cy="c,1">▶</button><button data-cy="a,-1">◀</button><b id="aname"></b><button data-cy="a,1">▶</button></div>
 <div class="row"><input id="nm" maxlength="12" placeholder="Nama"><input id="rm" maxlength="8" placeholder="Kode room (opsional)"></div>
 <div class="row"><button class="main" data-act="play">Mulai</button><button data-go="shop">Toko</button><button data-go="menu">Kembali</button></div></div>
@@ -59,6 +60,7 @@ const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),clamp=(v,
 const DEF={c:{char:0,outfit:0,shirt:'#d9432f',hat:1,hatc:'#d8b45a',shoes:'#3a2a1c',bag:1,bagc:'#2b5f9e'},s:{vol:.8,music:.4,sfx:.8,sens:1,quality:navigator.maxTouchPoints?0:1,fov:70,dist:4.5,invert:0},area:0,score:0,best:0,level:1,col:[0,0,0,0],bat:2};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('sawah1'));if(d)S={...S,...d,c:{...S.c,...d.c},s:{...S.s,...d.s}}}catch(e){}
+S.c.char%=2;
 const save=()=>{try{localStorage.setItem('sawah1',JSON.stringify(S))}catch(e){}};
 const AREAS=[
 {n:'Sawah Hijau',d:'Mudah. Cerah, kodok tidak terlalu waspada.',sky:0x8fd0ee,sun:0xfff1d0,i:1.1,amb:.65,fog:.012,flee:2.6,time:210,frogs:16},
@@ -237,8 +239,8 @@ function update(dt){const A=AREAS[S.area];
  const near=Math.min(...frogs.map(f=>f.position.distanceTo(pos)));
  $('mis').innerHTML=`Level ${S.level}<br>Waktu ${Math.ceil(timeLeft)} dtk<br>Kodok ${caught}/${need()}${needRare()?`<br>Langka ${Math.min(1,rareC)}/1`:''}<br>Kodok terdekat ${Math.round(near)} m`}
 function camera(dt,t){const A=AREAS[S.area];
- if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const pk=$('pick').classList.contains('on'),cs=pk||$('chars').classList.contains('on'),side=innerWidth>innerHeight;
-  if(cs){player.rotation.y=t*.6;cam.position.set(6,2,13);cam.lookAt(!pk&&side?4.7:6,pk?.6:1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
+ if(state=='menu'){player.position.set(6,.5,9);player.rotation.y=0;const pk=$('pick').classList.contains('on')||$('chars').classList.contains('on'),cs=pk||$('chars').classList.contains('on'),side=innerWidth>innerHeight;
+  if(cs){player.rotation.y=t*.6;cam.position.set(6,1.7,12.2);cam.lookAt(!pk&&side?4.7:6,pk?.45:1.4,9)}else{cam.position.set(6+Math.sin(t*.08)*14,6,9+Math.cos(t*.08)*14);cam.lookAt(6,1,6)}}
  else{const head=pos.clone().add(new THREE.Vector3(0,1.65,0)),f=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   player.visible=!fp;
   if(fp)cam.position.copy(head);else{let d=.3,p=head.clone();while(d<S.s.dist){const n=head.clone().addScaledVector(f,-d-.2);if(hit(n.x,n.z,.2)&&n.y<3.2)break;p=n;d+=.2}p.y=Math.max(p.y,.6);camP.lerp(p,1-Math.exp(-dt*14));cam.position.copy(camP)}
@@ -254,7 +256,7 @@ function camera(dt,t){const A=AREAS[S.area];
  if(AC){amb[0].gain.value=state=='play'?(A.mount?.35:.12)*(1+Math.sin(t*.7)*.4):.06;amb[1].gain.value=A.rain&&state!='menu'?.16:0;
   if(birds.length&&Math.random()<dt*.35){const q=R(1800,3200);tone(q,.1,.07,'sine',q*1.4);tone(q*1.2,.12,.06,'sine',q*.8,.13)}}}
 
-const CH={char:['Karakter',['Budi','Sari','Pak Tani']],outfit:['Pakaian',['Kaos','Rompi petualang','Baju petani','Jas hujan']],shirt:['Warna baju',['#d9432f','#2e74c9','#2f9e62','#f2b134','#eeeeee','#7b4bb0']],hat:['Topi',['Tanpa','Caping','Topi']],hatc:['Warna topi',['#d8b45a','#d9432f','#253c6e','#222222']],shoes:['Sepatu',['#3a2a1c','#222222','#f4f4f4','#d9432f','#e8b820']],bag:['Tas (kapasitas 8, 14, 12)',['Tanpa','Ransel','Selempang']],bagc:['Warna tas',['#2b5f9e','#4d5d2f','#a3322a','#222222']]};
+const CH={char:['Karakter',['Chio','Najma']],outfit:['Pakaian',['Kaos','Rompi petualang','Baju petani','Jas hujan']],shirt:['Warna baju',['#d9432f','#2e74c9','#2f9e62','#f2b134','#eeeeee','#7b4bb0']],hat:['Topi',['Tanpa','Caping','Topi']],hatc:['Warna topi',['#d8b45a','#d9432f','#253c6e','#222222']],shoes:['Sepatu',['#3a2a1c','#222222','#f4f4f4','#d9432f','#e8b820']],bag:['Tas (kapasitas 8, 14, 12)',['Tanpa','Ransel','Selempang']],bagc:['Warna tas',['#2b5f9e','#4d5d2f','#a3322a','#222222']]};
 function opts(){const o=$('opts');o.innerHTML='';for(const k in CH){const r=document.createElement('div');r.className='row';r.innerHTML=`<b>${CH[k][0]}</b>`;
  CH[k][1].forEach((v,i)=>{const b=document.createElement('button'),col=v[0]=='#',val=col?v:i;if(col){b.className='sw';b.style.background=v;b.ariaLabel=CH[k][0]+' '+(i+1)}else b.textContent=v;if(S.c[k]===val)b.classList.add('sel');
  b.onclick=()=>{S.c[k]=val;save();scene.remove(player);player=makeChar();scene.add(player);opts()};r.append(b)});o.append(r);o.style.display='grid';o.style.gap='6px'}}
@@ -291,7 +293,7 @@ resize();build();show('menu');
 let last=performance.now();
 (function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
  if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
-</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
+</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ask;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
