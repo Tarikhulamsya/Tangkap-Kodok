@@ -43,7 +43,7 @@ join=async function(again){if(joining)return;joining=true;
   rr('king').on('value',s=>{netK=s.val()});say(`Masuk ke ${AREAS[S.area].n}, peta ${mapNo}`)
  }catch(e){netErr='Gagal terhubung, main sendiri: '+(e.code||e.message);say(netErr);if(!frogs.length)for(let i=0;i<14;i++)spawn()}finally{joining=false}};
 const num=(v,m)=>Math.min(m,Math.max(0,v|0));
-function safe(d){const c={...DEF.c,...d.c};c.char=num(c.char,1);c.net=num(c.net,3);c.outfit=num(c.outfit,6);c.hat=num(c.hat,6);return{...d,c}}
+function safe(d){const c={...DEF.c,...d.c};c.char=num(c.char,4);c.net=num(c.net,3);c.outfit=num(c.outfit,13);c.hat=num(c.hat,6);return{...d,c}}
 function sync(){const a=live();for(const i in others)if(!pdata[i]||!a.has(i))drop(i);
  for(const i in pdata){if(i==uid||!a.has(i))continue;const d=safe(pdata[i]),o=others[i]||={d,k:d.k,dead:d.dead};if(d.k>o.k)say(d.n+' menangkap kodok');if(d.dead&&!o.dead)say(d.n+' ditelan Raja Kodok!');Object.assign(o,{d,k:d.k,dead:d.dead,seen:Date.now()})}}
 function claimHost(){if(!R_||hostId===undefined||members[uid]==null||(hostId&&members[hostId]!=null&&live().has(hostId)))return;rr('meta/host').set(uid).catch(quiet)}
@@ -68,7 +68,7 @@ const u1=update;update=dt=>{if(R_){kt=1e9;kl=1e9;
  if(king&&netK){king.position.x+=(netK.x-king.position.x)*.15;king.position.z+=(netK.z-king.position.z)*.15}
  $('mis').innerHTML=`${AREAS[S.area].n}, peta ${mapNo} (${Object.keys(others).length+1}/10)<br>${online?'● online':'○ menyambung ulang...'}<br>`;
  [S.name+' (kamu)',...Object.values(others).map(o=>o.d.n)].forEach(n=>$('mis').append(n,document.createElement('br')))};
-const g1=grab;grab=()=>{if(!R_)return g1();if(swing>0)return;swing=.45;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best,bd=netOn?NETS[S.c.net].r:1.8;
+const g1=grab;grab=()=>{if(!R_)return g1();if(tryMount())return;if(swing>0)return;swing=.45;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);let best,bd=netOn?NETS[S.c.net].r:1.8;
  for(const f of frogs){const dx=f.position.x-pos.x,dz=f.position.z-pos.z,l=Math.hypot(dx,dz);if(l<bd&&(l<.9||(dx*fx+dz*fz)/l>.4)){best=f;bd=l}}
  if(!best)return say('Tidak ada kodok dalam jangkauan');const t=best.d.t,r=R_;if(Math.random()>TYPES[t].ch+NETS[S.c.net].b)return say('Kodok lolos!');
  r.child('claims/'+best.fid).set(uid).then(()=>{S.inv[t]++;S.col[t]++;total++;save();say(TYPES[t].n+' tertangkap!');r.child('frogs/'+best.fid).remove().catch(quiet)}).catch(()=>say('Gagal: kodok sudah diambil atau terlalu jauh'))};

@@ -43,15 +43,17 @@ input{font:inherit;padding:8px;width:160px;user-select:text;-webkit-user-select:
 #mis{left:8px;top:122px;max-width:170px;font-size:15px}#mbtn{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 18px + min(140px,26vw,27vh));pointer-events:auto}
 .box{border-radius:14px;box-shadow:0 4px 14px #0005}#pause{align-items:center;background:#0c241ccc;transform:none}#pause button{width:240px;text-align:center}
 #bag{background:var(--pn)}#nm{width:200px}
+#wear{display:flex;gap:5px;overflow-x:auto;width:100%;touch-action:pan-x}#wear button{flex:0 0 auto;padding:6px 12px}#who{gap:5px}#who button{padding:7px 13px}
+@media(max-height:520px){.dock{max-height:96vh;overflow:auto}}
 </style></head><body>
 <div id="hud"><div class="box" id="stat"></div><div class="box" id="mis"></div><div class="box" id="msg"></div><i id="cross"></i><button id="mbtn">☰ Menu</button></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div></div>
 
-<div class="screen on" id="menu"><h1>TANGKAP KODOK</h1><div class="dock"><div class="row" id="who"></div><div id="where"></div><small id="adesc"></small>
-<button class="main big" data-act="play">MULAI BERMAIN</button><button id="install" hidden>Pasang aplikasi</button><small id="best"></small></div></div>
+<div class="screen on" id="menu"><h1>TANGKAP KODOK</h1><div class="dock"><div class="row" id="who"></div><div id="wear"></div><div id="where"></div><small id="adesc"></small>
+<input id="nm" maxlength="12" placeholder="Tulis namamu" aria-label="Nama pemain"><button class="main big" data-act="play">MULAI BERMAIN</button><button id="install" hidden>Pasang aplikasi</button><small id="best"></small></div></div>
 <div class="screen" id="sell"><h2>Jual Kodok</h2><div id="sl"></div><button class="main" data-act="back">Kembali</button></div>
 <div class="screen" id="shop"><h2>Toko</h2><div id="slist2"></div><button class="main" data-act="back">Kembali</button></div>
-<div class="screen" id="settings"><h2>Settings</h2><label>Nama pemain<input id="nm" maxlength="12" placeholder="Namamu"></label><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
+<div class="screen" id="settings"><h2>Settings</h2><div id="slist" style="display:grid;gap:8px"></div><button data-act="full">Fullscreen</button><button class="main" data-act="back">Kembali</button></div>
 <div class="screen" id="help"><h2>Cara bermain</h2><p>Dengarkan suara kodok, dekati pelan-pelan, arahkan pandangan, lalu tekan E. Berlari membuat kodok cepat kabur. Penuhi target misi sebelum waktu habis. Setor isi wadah di gubuk (tekan E) untuk bonus skor dan isi ulang baterai.</p>
 <p>WASD bergerak, mouse melihat, Shift berlari, Space melompat, X bungkuk, E menangkap, Q jaring, I tas, Esc pause. Di ponsel: joystick dan tombol. Lari jika Raja Kodok muncul.</p><button class="main" data-act="back">Kembali</button></div>
 <div class="screen menu" id="pause"><h2>Menu</h2><button class="main" data-act="resume">Lanjutkan</button><button data-go="bag">Tas</button><button data-go="shop">Toko</button><button data-go="inv">Koleksi</button><button data-go="sell">Jual Kodok</button><button data-go="settings">Pengaturan</button><button data-go="help">Bantuan</button><button data-act="quit">Menu utama</button></div>
@@ -65,7 +67,7 @@ const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),clamp=(v,
 const DEF={c:{char:0,outfit:0,shirt:'#d9432f',hat:1,hatc:'#d8b45a',shoes:'#3a2a1c',bag:1,bagc:'#2b5f9e'},s:{vol:.8,music:.4,sfx:.8,sens:1,quality:navigator.maxTouchPoints?0:1,fov:70,dist:4.5,invert:0},area:0,score:0,best:0,level:1,col:[0,0,0,0],bat:2};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('sawah1'));if(d)S={...S,...d,c:{...S.c,...d.c},s:{...S.s,...d.s}}}catch(e){}
-S.c.char%=2;
+S.c.char%=5;S.c.ride=0;
 const save=()=>{try{localStorage.setItem('sawah1',JSON.stringify(S))}catch(e){}};
 const AREAS=[
 {n:'Sawah Hijau',d:'Mudah. Cerah, kodok tidak terlalu waspada.',sky:0x8fd0ee,sun:0xfff1d0,i:1.1,amb:.65,fog:.012,flee:2.6,time:210,frogs:16},
@@ -221,7 +223,7 @@ function update(dt){const A=AREAS[S.area];
  let ix=(keys.KeyD||0)-(keys.KeyA||0)+joy.x,iz=(keys.KeyW||0)-(keys.KeyS||0)-joy.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  const moving=l>.1,run=moving&&(keys.ShiftLeft||keys.ShiftRight)&&!tired;
  stam=clamp(stam+(run?-18:12)*dt,0,100);if(!stam)tired=true;if(stam>30)tired=false;
- let sp=run?6:keys.crouch?1.5:3.2;if(jy<=0&&!onBund(pos.x,pos.z))sp*=A.rain?.65:.8;
+ let sp=(run?6:keys.crouch?1.5:3.2)*(S.c.ride?1.7:1);if(jy<=0&&!onBund(pos.x,pos.z))sp*=A.rain?.65:.8;
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=(fx*iz-fz*ix)*sp*dt,mz=(fz*iz+fx*ix)*sp*dt;
  const nx=clamp(pos.x+mx,-39,39),nz=clamp(pos.z+mz,-39,39);if(!hit(nx,pos.z))pos.x=nx;if(!hit(pos.x,nz))pos.z=nz;
  vy-=12*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
@@ -293,7 +295,7 @@ resize();build();show('menu');
 let last=performance.now();
 (function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
  if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
-</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="menu.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
+</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="v11.js"></script><script src="gubuk.js"></script><script src="v14.js"></script><script src="menu.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ask;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
