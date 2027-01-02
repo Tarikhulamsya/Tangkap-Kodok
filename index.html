@@ -295,7 +295,7 @@ resize();build();show('menu');
 let last=performance.now();
 (function loop(now=last){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;wind.value+=dt;
  if(state=='play')update(dt);camera(dt,wind.value);ren.render(scene,cam)})();
-</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="v11.js"></script><script src="gubuk.js"></script><script src="v14.js"></script><script src="menu.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
+</script><script src="config.js"></script><script src="upgrade.js"></script><script src="gfx.js"></script><script src="alam.js"></script><script src="v11.js"></script><script src="gubuk.js"></script><script src="v14.js"></script><script src="chara.js"></script><script src="menu.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="net.js"></script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ask;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});
